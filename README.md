@@ -1,41 +1,85 @@
 # Vigil
 
-Vigil is a local-first activity tracker and focus guard. Its browser dashboard has four spaces: **Overview** for the day, **Timeline** for activity, **Journal & Habits** for reflection and routines, and **Settings** for capture, categories and attribution. Observed time and model inference are kept distinct.
+A local-first activity tracker and focus companion. See how your day unfolded, understand where your time went, and build routines that fit the way you work.
 
-Vigil has no Electron runtime. The Rust tracker stores activity in a local SQLite database and screenshots on disk. The Node dashboard binds to loopback and checks the Host, Origin and a private token; browser ingest uses a separate authenticated loopback listener. Optional remote AI providers receive the evidence needed for attribution, so local storage does not mean every selected model runs locally. Rules-only mode needs no model service.
+Vigil stores observations and screenshots locally. Its Rust tracker and browser dashboard run without Electron. The dashboard listens on `127.0.0.1:5610`; in the installed socket-activated configuration, the Node server can exit after ten idle minutes. Observed time and AI inference are kept separate.
 
-| Platform | Status |
-| --- | --- |
-| Linux | Current packaging target; KDE Wayland is the live-tested environment. Hyprland, Sway and X11 have collector adapters but need verification on the target desktop. |
-| macOS | Collector code exists for Intel and Apple Silicon; build, permissions, capture and end-to-end operation need platform verification. No installer or focus-guard parity claimed. |
-| Windows | Win32 collector and GDI screenshot code exist; build and end-to-end operation need platform verification. No installer or focus-guard parity claimed. |
+![Vigil overview with sample activity](docs/screenshots/overview.png)
+*Overview: a customizable view of your day.*
 
-The macOS and Windows tracker CI checks are advisory, not proof of a working release. Physical input counts use Linux evdev only.
+## Your day, in context
 
-## Set up Vigil with your AI agent
+**Overview** brings daily activity, targets and habits together in a customizable board. Choose, arrange and resize the widgets that matter to you.
 
-Open this repository in Claude Code, Codex, Cursor or another coding agent, and paste:
+**Dayflow Timeline** shows activity across the day, with evidence and detail for reviewing what happened.
+
+![Vigil timeline with sample activity](docs/screenshots/timeline.png)
+*Timeline: explore activity and its supporting evidence.*
+
+**Journal Studio** gives you daily, weekly and monthly reflection templates, custom questions, typed properties and Markdown export.
+
+![Vigil journal with sample entries](docs/screenshots/journal.png)
+*Journal: reflect alongside the day's activity.*
+
+**Habits and goal heatmaps** track yes/no habits and numeric goals over time, with red-to-green progress based on your goal direction.
+
+![Vigil habits with sample data](docs/screenshots/habits.png)
+*Habits: see patterns across days and weeks.*
+
+**Pomodoro and interval check-ins** let you customize focus and break lengths, cycles, prompts and check-in intervals.
+
+**Privacy and storage controls** let you adjust capture and screenshot retention. Screenshots use WebP compression; keep them forever or clear images before a chosen date while retaining activity records.
+
+![Vigil privacy and data settings](docs/screenshots/settings-privacy.png)
+*Privacy & Data: manage capture and local storage.*
+
+**Pluggable AI attribution** can use rules alone, a local model or a supported remote provider to help classify activity. Remote providers receive evidence for attribution; check your choice before enabling one.
+
+**Cross-browser extension** adds browsing context for Chromium and Firefox. Safari packaging requires Xcode conversion and signing and has not been runtime-verified. See [extension setup](docs/EXTENSION.md).
+
+**Built-in local MCP server** provides six bounded read-only tools to compatible assistants. Journal free-text is redacted by default. See [MCP setup](docs/MCP.md) for client configurations and privacy details.
+
+**Agent-guided setup** helps you choose categories, rules, attribution, widgets, habits, check-ins and assistant access through a step-by-step interview.
+
+## Quick start
+
+On Linux, install Rust, Node and the pnpm version pinned in `package.json`. Copy this repository’s HTTPS clone URL and replace `REPOSITORY_URL` below, then build and start:
+
+```sh
+git clone REPOSITORY_URL Vigil
+cd Vigil
+pnpm install --frozen-lockfile
+CARGO_BUILD_JOBS=2 ionice -c3 cargo build --manifest-path trackerd/Cargo.toml --locked
+pnpm start
+```
+
+Open [http://127.0.0.1:5610/](http://127.0.0.1:5610/) or [http://vigil.localhost:5610/](http://vigil.localhost:5610/). The tracker starts capture; review the [getting-started guide](docs/GETTING-STARTED.md) for desktop dependencies, permissions and privacy. Press Ctrl-C to stop the local processes. Avoid starting a second tracker if one is already running. KDE Wayland capture also needs the native helper described in the guide.
+
+## Set up with your AI agent
+
+Open this repository in Claude Code, Codex, Cursor or another coding agent and paste:
 
 > Read `CLAUDE.md` and `docs/AGENT-SETUP.md`, then help me set up Vigil. Interview me step by step about what counts as work, categories, AI attribution, my dashboard, journal and habits, Pomodoro check-ins, and optional local MCP access. Explain the choices and configure them with me.
 
-The agent will help you choose what to capture and tailor the dashboard to your routine. Platform support and privacy choices are covered in the guide.
+## Platform support
 
-## Get started
+| Platform | Status |
+| --- | --- |
+| Linux | Primary platform and packaging target. KDE Wayland is the live-tested environment; Hyprland, Sway and X11 adapters need verification on the target desktop. Focus guard and service integration are Linux-specific. |
+| macOS | Native tracker code is a preview. Compile checks are advisory; build, permissions, capture and end-to-end operation need verification. No installer or focus-guard parity is claimed. |
+| Windows | Native tracker code is a preview. Compile checks are advisory; build and end-to-end operation need verification. The dashboard client currently assumes Unix facilities. No installer or focus-guard parity is claimed. |
 
-- [Build, run, storage and platform notes](docs/GETTING-STARTED.md)
-- [Choose models, categories and rules](docs/MODELS.md)
-- [Install and pair the browser extension](docs/EXTENSION.md)
+## Documentation
+
+- [Getting started and platform notes](docs/GETTING-STARTED.md)
+- [Agent-guided setup](docs/AGENT-SETUP.md)
+- [Local MCP server](docs/MCP.md)
+- [Models, categories and rules](docs/MODELS.md)
+- [Browser extension](docs/EXTENSION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Operations and troubleshooting](docs/RUNBOOK.md)
 - [Build and release](docs/BUILD-AND-RELEASE.md)
-- [Operational runbook](docs/RUNBOOK.md)
-
-For development, install the pinned Node and pnpm versions and Rust, then:
-
-```sh
-pnpm install --frozen-lockfile
-pnpm app
-```
-
-This builds and serves the dashboard; it does not start capture. See the getting-started guide for the tracker and isolated development setup. Run `scripts/verify` for the project checks.
+- [Third-party licences and provenance](docs/THIRD-PARTY.md)
 
 ## License
 

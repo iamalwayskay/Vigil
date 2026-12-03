@@ -102,6 +102,7 @@ export function createMcpHandler({ env = process.env, call = createDashboardClie
 export async function serveStdio() {
   const handle = createMcpHandler(); let pending = ''; let discard = false;
   const parseError = () => ({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Parse error'}});
+  process.stdout.on('error', err => { if (err?.code === 'EPIPE') process.exit(0); });
   process.stdin.setEncoding('utf8');
   for await (const chunk of process.stdin) {
     const lines = chunk.split('\n');

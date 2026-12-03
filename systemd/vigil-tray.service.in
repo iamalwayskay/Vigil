@@ -1,0 +1,27 @@
+[Unit]
+Description=Vigil tray (icon, menu, focus start and Open Vigil in the browser)
+After=graphical-session.target
+PartOf=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=DBUS_SESSION_BUS_ADDRESS
+
+[Service]
+Type=simple
+ExecStart=@RELEASE@/tray/vigil-tray --assets @RELEASE@/app/assets
+Environment=VIGIL_GUARD_LAYOUT=vigil
+Environment=XDG_CONFIG_HOME=@CONFIG_DIR@
+Environment=XDG_STATE_HOME=@STATE_DIR@
+Environment=XDG_DATA_HOME=@DATA_DIR@
+Environment=XDG_RUNTIME_DIR=@RUNTIME_DIR@
+Restart=on-failure
+RestartSec=5
+UMask=0077
+# Open Vigil runs xdg-open in its own app-vigil-*.scope (systemd-run), so a
+# browser it starts survives a tray restart. No mount sandbox here: the tray
+# writes the page token file under the config home.
+# Quit from the menu exits 0 and stays stopped until the next login.
+MemoryMax=64M
+TasksMax=32
+
+[Install]
+WantedBy=graphical-session.target

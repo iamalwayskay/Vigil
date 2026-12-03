@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Node, Rust tray/tracker tests and whitespace checks; never starts capture.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+pnpm run verify

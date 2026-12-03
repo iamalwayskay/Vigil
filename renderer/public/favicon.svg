@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Vigil</title>
+  <rect width="64" height="64" rx="12" fill="#101011"/>
+  <path fill="#ececef" d="M5 11 L21 18 L33 44 L32 55 Z M59 11 L43 18 L31 44 L32 55 Z"/>
+  <path fill="#101011" d="M9 20 L19 24 L20 28 Z M55 20 L45 24 L44 28 Z"/>
+  <path fill="#6e8cff" d="M29.5 30 L34.5 30 L32 33.5 Z"/>
+</svg>

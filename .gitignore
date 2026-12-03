@@ -1,0 +1,9 @@
+node_modules/
+.runtime/
+dist/
+*.log
+capture/target/
+trackerd/native/vigil-context-capture
+release/
+tracker/.venv/
+__pycache__/

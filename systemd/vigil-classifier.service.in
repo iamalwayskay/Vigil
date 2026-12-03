@@ -1,0 +1,23 @@
+[Unit]
+Description=Classify Vigil's retained activity backlog
+After=graphical-session.target vigil-tracker.service
+Requires=vigil-tracker.service
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=@RELEASE@/trackerd/trackerd classify --limit 96
+WorkingDirectory=@RELEASE@/trackerd
+Environment=OMP_NUM_THREADS=2
+Environment=OMP_WAIT_POLICY=PASSIVE
+Environment=XDG_DATA_HOME=@DATA_DIR@
+Environment=XDG_CONFIG_HOME=@CONFIG_DIR@
+Nice=15
+CPUWeight=10
+IOWeight=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@DATA_DIR@ @STATE_DIR@ @CONFIG_DIR@ @RUNTIME_DIR@

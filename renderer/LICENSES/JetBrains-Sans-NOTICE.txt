@@ -1,0 +1,20 @@
+JetBrains Sans font notice
+
+Copyright (c) 2020 by JetBrains. All rights reserved.
+
+Vigil contains byte-identical local copies of JetBrains Sans Regular, Medium,
+SemiBold and Bold. The files came from the workstation installation at:
+
+  ~/.local/share/fonts/JetBrainsSans/
+
+That installation downloaded the files from these pinned JetBrains resources:
+
+  https://resources.jetbrains.com/storage/jetbrains-sans/google-fonts/v1.309/webfonts/JetBrainsSans-Regular.woff2
+  https://resources.jetbrains.com/storage/jetbrains-sans/google-fonts/v1.309/webfonts/JetBrainsSans-Medium.woff2
+  https://resources.jetbrains.com/storage/jetbrains-sans/google-fonts/v1.309/webfonts/JetBrainsSans-SemiBold.woff2
+  https://resources.jetbrains.com/storage/jetbrains-sans/google-fonts/v1.309/webfonts/JetBrainsSans-Bold.woff2
+
+The font metadata reports version 1.308. No standalone open-source licence was
+present beside the installed files. These copies are kept only for local
+Vigil build. Do not redistribute them or publish a Vigil package containing
+them without confirming separate permission from JetBrains.

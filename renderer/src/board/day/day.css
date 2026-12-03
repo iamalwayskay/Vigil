@@ -1,0 +1,241 @@
+/*
+  Vigil day board: Summary, Timeline, Review and Goals (DESIGN.md, 2026-11-21).
+  Structure adapted from trench-flow `board/day/day.css` (MIT, pinned commit
+  8390d5d1972653a82828c6b5bf0c7f402f64683f); every value now comes from the
+  Vigil tokens. Controls are Facet components; this sheet only lays them out.
+  Spacing is on the 4 px scale. Weights: 400, 500, and 600 for figures and
+  titles (500 draws like 400 in WebKitGTK).
+*/
+
+/* ---------- page ---------- */
+
+.vigil-content .day {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 32px 0 48px;
+  color: var(--v-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.day-muted { color: var(--v-text-secondary); font-size: 13px; }
+.day-stale { opacity: 0.6; }
+.overview-board { transition: opacity var(--v-duration-fast) var(--v-ease-standard); }
+.overview-board.is-stale { opacity: 0.65; pointer-events: none; }
+.day-error { max-width: 720px; }
+
+/* One header bar: title left; range, stepper, Today and Customize right. Every control has a fixed
+   width and the stepper keeps its space on All time, so switching ranges moves nothing (0 px). */
+.vigil-content .day { container: day-page / inline-size; }
+.day-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+}
+.day-head__title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.day-head__titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; min-width: 0; }
+.day-h1 { margin: 0; font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: 0; }
+.day-head__date { display: flex; gap: 8px; min-width: 0; margin: 0; overflow: hidden; color: var(--v-text-secondary); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.day-head__date > span { overflow: hidden; text-overflow: ellipsis; }
+.day-head__date > .day-head__label { flex: none; }
+.day-head__label { color: var(--v-text-primary); }
+.day-head__nav { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.day-head__step { display: flex; align-items: center; gap: 8px; flex: none; }
+.day-head__step[aria-hidden='true'] { visibility: hidden; }
+.day-range { flex: none; }
+.day-range [data-slot='toggle-group-item'] { padding: 0 10px; }
+.day-date { width: 136px; min-width: 136px; justify-content: flex-start; }
+.day-today { width: 72px; }
+.day-customize { width: 120px; flex: none; }
+@container day-page (max-width: 960px) {
+  .day-head { grid-template-columns: minmax(0, 1fr); }
+  .day-head__nav { justify-content: flex-start; flex-wrap: wrap; }
+}
+.day-calendar { border-radius: var(--v-radius-lg); }
+
+.day-devices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+.day-device { gap: 8px; height: 28px; padding: 0 12px; border-color: var(--v-border-subtle); color: var(--v-text-secondary); font-size: 13px; font-weight: 400; }
+.day-device svg { width: 16px; height: 16px; }
+.day-device__name { color: var(--v-text-primary); }
+.day-device__dot { width: 8px; height: 8px; border-radius: var(--v-radius-round); background: var(--v-text-tertiary); }
+.day-device.is-online .day-device__dot { background: var(--v-success); }
+.day-device__min { padding-left: 8px; border-left: 1px solid var(--v-border-subtle); color: var(--v-text-primary); }
+
+/* ---------- grids ---------- */
+
+.day-dashboard,
+.day-goals-grid {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.day-dashboard { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; }
+.day-dashboard > *, .day-goals-grid > * { min-width: 0; }
+.day-dashboard__anchor, .day-dashboard__side { display: grid; min-width: 0; }
+.day-dashboard__anchor { grid-column: span 3; }
+.day-dashboard__side { grid-column: span 2; }
+.day-dashboard__review { grid-column: 1 / -1; }
+.day-dashboard > .day-summary { grid-column: span 2; }
+.day-dashboard > .day-recent { grid-column: span 3; }
+.day-goals-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+.day-goals-grid > .day-apps { grid-column: 1 / -1; }
+
+.day [data-slot='card-header'] { min-height: 56px; padding: 12px 20px; }
+.day [data-slot='card-title'] { font-size: 15px; line-height: 20px; font-weight: 600; }
+.day [data-slot='card-content'] { padding: 20px; }
+
+.day-skeleton { border-radius: var(--v-radius-lg); }
+.day-skeleton--ring, .day-skeleton--side { height: 320px; }
+.day-dashboard > .day-skeleton--ring { grid-column: span 3; }
+.day-dashboard > .day-skeleton--side { grid-column: span 2; }
+.day-dashboard > .day-skeleton--panel:nth-of-type(4) { grid-column: span 2; }
+.day-dashboard > .day-skeleton--panel:nth-of-type(5) { grid-column: span 3; }
+.day-skeleton--strip { grid-column: 1 / -1; height: 168px; }
+.day-skeleton--panel { height: 240px; }
+
+/* ---------- legend and swatches ---------- */
+
+.day-swatch { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: var(--v-radius-xs); }
+.day-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; color: var(--v-text-secondary); font-size: 13px; }
+.day-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.day-legend__min { color: var(--v-text-primary); }
+.day-legend--col { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; min-width: 0; font-size: 14px; }
+.day-legend--col li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 48px 64px;
+  gap: 12px;
+  height: 40px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--v-border-subtle);
+  border-radius: 0;
+}
+.day-legend--col li:last-child { border-bottom: 0; }
+.day-legend--col li.is-hover { background: var(--v-bg-surface-raised); border-radius: var(--v-radius-sm); }
+.day-legend__name { overflow: hidden; color: var(--v-text-primary); text-overflow: ellipsis; white-space: nowrap; }
+.day-legend__share { color: var(--v-text-tertiary); text-align: right; }
+.day-legend--col .day-legend__min { text-align: right; font-weight: 600; }
+
+/* ---------- ring ---------- */
+
+.day-ring { height: 100%; }
+.day-ring__body { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 32px; }
+.day-ring__chart { position: relative; width: 220px; height: 220px; }
+.day-ring__chart svg { display: block; width: 100%; height: 100%; }
+.day-ring__chart path { transition: stroke-width var(--v-duration-fast) var(--v-ease-standard); }
+.day-ring__center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: none; }
+.day-ring__eyebrow { max-width: 120px; overflow: hidden; color: var(--v-text-secondary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.day-ring__total { font-size: 32px; line-height: 36px; font-weight: 600; }
+.day-ring__empty { min-height: 160px; }
+
+/* ---------- targets ---------- */
+
+.day-targets { height: 100%; }
+.day-targets__body { display: flex; flex-direction: column; gap: 32px; }
+.day-target { display: flex; flex-direction: column; gap: 12px; }
+.day-target__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.day-target__name { font-size: 14px; font-weight: 600; }
+.day-target__value { display: inline-flex; align-items: baseline; gap: 8px; color: var(--v-text-secondary); font-size: 13px; }
+.day-target__value b { color: var(--v-text-primary); font-size: 20px; line-height: 24px; font-weight: 600; }
+.day-target__value [data-slot='badge'] { align-self: center; margin-left: 4px; }
+.day-bar { position: relative; height: 12px; border-radius: var(--v-radius-round); background: var(--v-bg-surface-raised); }
+.day-bar__fill { display: flex; gap: 2px; height: 100%; overflow: hidden; border-radius: var(--v-radius-round); }
+.day-bar__seg { display: block; min-width: 0; height: 100%; }
+.day-bar__marker { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--v-text-primary); }
+
+.day-edit { display: flex; flex-direction: column; gap: 16px; padding: 16px; border: 1px solid var(--v-border-subtle); border-radius: var(--v-radius-md); background: var(--v-bg-surface-raised); }
+.day-edit__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.day-edit__actions { display: flex; gap: 8px; }
+
+/* ---------- review strip ---------- */
+
+.day-review__facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; color: var(--v-text-secondary); font-size: 13px; }
+.day-review__facts div { display: flex; gap: 8px; }
+.day-review__facts dt { margin: 0; }
+.day-review__facts dd { margin: 0; color: var(--v-text-primary); font-weight: 600; }
+.day-review__body { padding: 0 !important; }
+.day-review__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.day-review__card { display: flex; flex-direction: column; gap: 8px; padding: 20px 24px 24px; }
+.day-review__card + .day-review__card { border-left: 1px solid var(--v-border-subtle); }
+.day-review__label { display: inline-flex; align-items: center; gap: 8px; color: var(--v-text-secondary); font-size: 13px; }
+.day-review__dot { width: 8px; height: 8px; border-radius: var(--v-radius-xs); background: var(--v-text-tertiary); }
+.day-review__card.is-focused .day-review__dot { background: var(--v-accent); }
+.day-review__card.is-distracted .day-review__dot { background: var(--v-danger); }
+.day-review__card strong { font-size: 32px; line-height: 36px; font-weight: 600; }
+.day-review__card small { color: var(--v-text-secondary); font-size: 13px; }
+
+/* ---------- summary and recent activity ---------- */
+
+.day-summary__tools { display: inline-flex; align-items: center; gap: 8px; }
+.day-summary__body { display: flex; flex-direction: column; gap: 16px; }
+.day-summary__text { max-width: 68ch; margin: 0; font-size: 14px; line-height: 22px; }
+.day-summary__hl { display: flex; max-width: 360px; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--v-text-secondary); }
+.day-summary__hl li { display: flex; align-items: center; gap: 8px; }
+.day-summary__min { margin-left: auto; color: var(--v-text-primary); }
+.day-summary__sink { display: flex; align-items: baseline; gap: 8px; margin: 0; padding-top: 16px; border-top: 1px solid var(--v-border-subtle); }
+.day-summary__sink b { font-weight: 600; }
+.day-note { margin: 0; color: var(--v-text-secondary); font-size: 13px; }
+
+.day-recent__body { padding: 4px 8px 8px !important; }
+.day-recent__all { color: var(--v-text-secondary); }
+.day-recent__table { table-layout: fixed; }
+.day-recent__table tr:last-child { border-bottom: 0; }
+.day-recent__table td { height: 40px; padding: 0 12px; }
+.day-recent__time { width: 64px; color: var(--v-text-secondary); }
+.day-recent__title { overflow: hidden; text-overflow: ellipsis; }
+.day-recent__title { display: table-cell; }
+.day-recent__title > * { vertical-align: middle; }
+.day-recent__title .day-swatch { margin-right: 8px; }
+.day-recent__category { width: 128px; overflow: hidden; color: var(--v-text-secondary); text-overflow: ellipsis; }
+.day-recent__duration { width: 72px; text-align: right; }
+
+/* ---------- timeline card and hour groups ---------- */
+
+/* Rows sit straight in the Timeline card, divided by hairlines: no bordered box inside the card. */
+
+/* ---------- block detail ---------- */
+
+/* ---------- top apps ---------- */
+
+.day-apps__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.day-apps__list li { display: grid; grid-template-columns: minmax(96px, 200px) minmax(0, 1fr) 64px; align-items: center; gap: 16px; height: 28px; font-size: 14px; }
+.day-apps__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-apps__track { height: 8px; overflow: hidden; border-radius: var(--v-radius-round); background: var(--v-bg-surface-raised); }
+.day-apps__track span { display: block; height: 100%; border-radius: var(--v-radius-round); }
+.day-apps__min { color: var(--v-text-secondary); text-align: right; }
+
+/* ---------- narrow windows ---------- */
+
+@media (max-width: 1100px) {
+  .day-dashboard, .day-goals-grid { grid-template-columns: minmax(0, 1fr); }
+  .day-dashboard > * { grid-column: 1 / -1 !important; }
+  .day-goals-grid > .day-apps { grid-column: 1; }
+}
+
+@media (max-width: 720px) {
+  .vigil-content .day { gap: 16px; padding: 20px 0 32px; }
+  .day-head { align-items: flex-start; }
+  .day-ring__body { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; }
+  .day-ring__chart { width: 180px; height: 180px; }
+  .day-legend--col { width: 100%; }
+  .day-legend--col li { grid-template-columns: 8px minmax(0, 1fr) 36px 56px; gap: 8px; padding: 0 4px; }
+  .day [data-slot='card-header'] { flex-wrap: wrap; padding: 12px 16px; }
+  .day [data-slot='card-content'] { padding: 16px; }
+  .day-review__facts { gap: 4px 12px; }
+  .day-summary__tools { flex-wrap: wrap; }
+  .day-summary__sink { flex-wrap: wrap; }
+  .day-recent__time { width: 48px; }
+  .day-recent__table td { padding: 0 8px; }
+  .day-target__head { flex-wrap: wrap; }
+  .day-review__grid { grid-template-columns: minmax(0, 1fr); }
+  .day-review__card { padding: 16px 20px; }
+  .day-review__card + .day-review__card { border-left: 0; border-top: 1px solid var(--v-border-subtle); }
+  .day-review__card strong { font-size: 28px; line-height: 32px; }
+  .day-edit__fields { grid-template-columns: minmax(0, 1fr); }
+  .day-recent__category { display: none; }
+  .day-apps__list li { grid-template-columns: minmax(0, 96px) minmax(0, 1fr) 56px; gap: 12px; }
+}

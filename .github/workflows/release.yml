@@ -1,0 +1,171 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing v* tag to build (never a branch)
+        required: true
+        type: string
+      draft:
+        description: Keep the release as a draft for review
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_TERM_COLOR: always
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve an existing release tag to an immutable commit
+        id: source
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          [[ "$RELEASE_TAG" == v* ]]
+          git check-ref-format "refs/tags/$RELEASE_TAG"
+          sha=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  web-and-extension:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node extension/scripts/build.mjs
+      - run: pnpm renderer:build
+      - run: pnpm test
+      - name: Package browser bundles and static web UI
+        run: |
+          mkdir -p release-assets
+          (cd extension/dist/chromium && zip -qr ../../../release-assets/vigil-chromium.zip .)
+          (cd extension/dist/firefox && zip -qr ../../../release-assets/vigil-firefox.xpi .)
+          (cd extension/dist/safari && zip -qr ../../../release-assets/vigil-safari.zip .)
+          tar -czf release-assets/vigil-web.tar.gz -C renderer dist -C .. LICENSE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-web-and-extension
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  linux-binaries:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # macOS/Windows native binaries await the platform port; CI checks them
+    # separately. Do not publish placeholders or label Linux binaries portable.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            trackerd -> target
+            traybar -> target
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - name: Install Qt6 capture-helper build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y build-essential pkg-config qt6-base-dev
+      - run: ionice -c3 cargo nextest run --manifest-path trackerd/Cargo.toml --locked
+      - run: ionice -c3 cargo nextest run --manifest-path traybar/Cargo.toml --locked
+      - run: ionice -c3 cargo build --manifest-path trackerd/Cargo.toml --release --locked
+      - run: ionice -c3 cargo build --manifest-path traybar/Cargo.toml --release --locked
+      - run: ionice -c3 make -C trackerd/native -j2
+      - name: Package Linux x86_64 binaries and record shared-library requirements
+        run: |
+          mkdir -p staging/vigil-linux-x86_64 release-assets
+          install -m755 trackerd/target/release/trackerd staging/vigil-linux-x86_64/
+          install -m755 traybar/target/release/vigil-tray staging/vigil-linux-x86_64/
+          install -m755 trackerd/native/vigil-context-capture staging/vigil-linux-x86_64/
+          cp LICENSE staging/vigil-linux-x86_64/
+          ldd staging/vigil-linux-x86_64/trackerd staging/vigil-linux-x86_64/vigil-tray \
+            staging/vigil-linux-x86_64/vigil-context-capture > staging/vigil-linux-x86_64/SHARED-LIBRARIES.txt
+          tar -czf release-assets/vigil-linux-x86_64.tar.gz -C staging vigil-linux-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-binaries
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [source, web-and-extension, linux-binaries]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only the publishing job can write repository contents.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify expected assets and generate checksums
+        working-directory: release-assets
+        run: |
+          for asset in vigil-chromium.zip vigil-firefox.xpi vigil-safari.zip vigil-web.tar.gz vigil-linux-x86_64.tar.gz; do
+            test -s "$asset"
+          done
+          sha256sum vigil-chromium.zip vigil-firefox.xpi vigil-safari.zip vigil-web.tar.gz vigil-linux-x86_64.tar.gz > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.source.outputs.tag }}
+          target_commitish: ${{ needs.source.outputs.sha }}
+          # Tag pushes create drafts; manual dispatch can explicitly publish.
+          draft: ${{ github.event_name == 'push' || inputs.draft }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            Linux x86_64 native binaries, static dashboard assets, and browser extension bundles.
+            The native archive requires compatible glibc and Qt6 libraries; see SHARED-LIBRARIES.txt inside it.
+            Firefox XPI is unsigned. Safari ZIP needs conversion and signing with Xcode.
+            macOS/Windows native binaries and a complete desktop installer are not included yet.
+            See docs/BUILD-AND-RELEASE.md at this tag for installation limits and release checks.
+          files: |
+            release-assets/vigil-chromium.zip
+            release-assets/vigil-firefox.xpi
+            release-assets/vigil-safari.zip
+            release-assets/vigil-web.tar.gz
+            release-assets/vigil-linux-x86_64.tar.gz
+            release-assets/SHA256SUMS.txt

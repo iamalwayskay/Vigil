@@ -1,0 +1,27 @@
+[
+  {
+    "profileId": "deep-work",
+    "durationSec": 1500,
+    "expected": "{\n  \"cmd\": \"start\",\n  \"profileId\": \"deep-work\",\n  \"durationSec\": 1500\n}"
+  },
+  {
+    "profileId": "writing",
+    "durationSec": 3600,
+    "expected": "{\n  \"cmd\": \"start\",\n  \"profileId\": \"writing\",\n  \"durationSec\": 3600\n}"
+  },
+  {
+    "profileId": "q\"uote\\back\u0001ctl\ttab",
+    "durationSec": 7200,
+    "expected": "{\n  \"cmd\": \"start\",\n  \"profileId\": \"q\\\"uote\\\\back\\u0001ctl\\ttab\",\n  \"durationSec\": 7200\n}"
+  },
+  {
+    "profileId": "日本-🎯 émoji",
+    "durationSec": 1500,
+    "expected": "{\n  \"cmd\": \"start\",\n  \"profileId\": \"日本-🎯 émoji\",\n  \"durationSec\": 1500\n}"
+  },
+  {
+    "profileId": "line\nbreak\u001f",
+    "durationSec": 60,
+    "expected": "{\n  \"cmd\": \"start\",\n  \"profileId\": \"line\\nbreak\\u001f\",\n  \"durationSec\": 60\n}"
+  }
+]

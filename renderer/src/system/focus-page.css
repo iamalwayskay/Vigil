@@ -1,0 +1,87 @@
+/* ---------- Focus (#/focus) ----------
+   Settings' header and cards (`.settings`, `SettingsCard`, `SettingRow`); these rules add only
+   what Focus has of its own. No box inside a card: hairlines only. Radii 3 / 5 / 8 / 13 / 21. */
+
+.focus-live { margin-left: auto; }
+
+/* Session, idle: start on the left, the chosen profile on the right, both the same height. */
+.focus-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: stretch; }
+.focus-grid > .settings-card > .settings-card__body { flex: 1; align-content: space-between; }
+.focus-start > .settings-card__body { grid-template-rows: minmax(0, 1fr); }
+.focus-start__form { display: grid; grid-template-rows: auto auto 1fr; gap: 21px; min-width: 0; }
+.focus-start [data-slot='select-trigger'] { width: 100%; max-width: 320px; }
+.focus-length { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; min-width: 0; }
+.focus-presets [data-slot='toggle-group-item'] { min-width: 56px; font-variant-numeric: tabular-nums; color: var(--v-text-secondary); font-weight: 400; }
+.focus-presets [data-slot='toggle-group-item'][data-state='on'] { color: var(--v-text-primary); }
+.focus-custom { display: inline-flex; align-items: center; gap: 8px; }
+.focus-custom [data-slot='input'] { width: 96px; }
+.focus-start__foot { align-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 16px; border-top: 1px solid var(--v-border-subtle); }
+.focus-profile__foot { margin-top: auto; }
+.focus-profile__rows .setting-row { min-height: 0; }
+.focus-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding-top: 5px; }
+.focus-chip { border-radius: var(--v-radius-sm); color: var(--v-text-primary); font-weight: 400; }
+.focus-mode { border-radius: var(--v-radius-sm); color: var(--v-text-primary); font-weight: 500; }
+
+/* Session, active: the countdown is the one large figure on the page. */
+.focus-hero__clock { display: grid; gap: 5px; min-width: 0; }
+.focus-hero__time { color: var(--v-text-primary); font-size: 56px; line-height: 64px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.focus-stop { display: grid; gap: 16px; padding-top: 16px; border-top: 1px solid var(--v-border-subtle); }
+.focus-stop > * { max-width: 560px; }
+.focus-stop__heading h3 { margin: 0 0 2px; font-size: 15px; line-height: 20px; font-weight: 600; }
+.focus-stop__phrase { display: grid; gap: 2px; }
+.focus-stop__phrase span { color: var(--v-text-secondary); font-size: 13px; line-height: 18px; }
+.focus-stop__phrase strong { color: var(--v-text-primary); font-size: 15px; line-height: 24px; font-weight: 500; user-select: text; }
+
+/* History */
+.focus-table th { height: 40px; color: var(--v-text-secondary); font-size: 13px; font-weight: 500; }
+.focus-table td { height: 48px; font-size: 14px; }
+.focus-table th:first-child, .focus-table td:first-child { padding-left: 0; }
+.focus-table th:last-child, .focus-table td:last-child { padding-right: 0; }
+.focus-table__num { text-align: right; }
+.focus-table__note { min-width: 160px; max-width: 360px; white-space: normal; overflow-wrap: anywhere; }
+.focus-empty { padding: 34px 0; border: 0; }
+
+/* Profiles: one card for the profile, then four cards two by two, then the save bar. */
+.focus-profiles__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 21px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.focus-profiles__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.focus-profiles__select, .focus-profiles__name { width: 240px; }
+.focus-profiles__challenge { width: 180px; }
+.focus-apps, .focus-schedules, .focus-issues { margin: 0; padding: 0; list-style: none; }
+.focus-apps { display: grid; gap: 8px; min-width: 0; }
+.focus-apps li { display: grid; grid-template-columns: minmax(0, 1fr) 128px 32px; align-items: center; gap: 8px; }
+.focus-apps [data-slot='select-trigger'] { width: 100%; }
+.focus-schedules { display: grid; min-width: 0; }
+.focus-schedules li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; padding: 10px 0; border-top: 1px solid var(--v-border-subtle); }
+.focus-schedules li:first-child { padding-top: 0; border-top: 0; }
+.focus-schedules li > [data-slot='switch'] { margin-left: auto; }
+.focus-days [data-slot='toggle-group-item'] { width: 32px; min-width: 32px; padding: 0; color: var(--v-text-secondary); font-weight: 400; }
+.focus-days [data-slot='toggle-group-item'][data-state='on'] { color: var(--v-text-primary); }
+.focus-times, .focus-seconds { display: inline-flex; align-items: center; gap: 8px; }
+.focus-time { width: 72px; text-align: center; }
+.focus-seconds [data-slot='input'] { width: 88px; }
+/* The websites box grows with its list (7 to 16 lines), so no list hides behind a scrollbar. */
+.focus-sites-card textarea { field-sizing: content; min-height: calc(7lh + 18px); max-height: calc(16lh + 18px); }
+.focus-issues li + li { margin-top: 2px; }
+
+@container settings-card (max-width: 560px) {
+  /* History on a phone: each event is a two-line record instead of a table that scrolls sideways. */
+  .focus-table thead { display: none; }
+  .focus-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 13px; row-gap: 2px; padding: 10px 0; }
+  .focus-table td { height: auto; padding: 0; white-space: normal; }
+  .focus-table td:nth-child(1) { grid-column: 1 / -1; color: var(--v-text-secondary); font-size: 13px; }
+  .focus-table td:nth-child(2) { grid-column: 1; grid-row: 2; font-weight: 500; }
+  .focus-table td:nth-child(3) { grid-column: 1; grid-row: 3; color: var(--v-text-secondary); font-size: 13px; }
+  .focus-table td:nth-child(4) { grid-column: 2; grid-row: 2; }
+  .focus-table td:nth-child(5) { grid-column: 1 / -1; max-width: none; min-width: 0; }
+  .focus-table td.focus-table__note:has(> .settings-muted:only-child) { display: none; }
+  .focus-profiles__select, .focus-profiles__name, .focus-profiles__challenge { width: 100%; }
+  .focus-apps li { grid-template-columns: minmax(0, 1fr) 112px 32px; }
+}
+@container settings (max-width: 960px) {
+  .focus-grid, .focus-profiles__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container settings (max-width: 720px) {
+  .focus .settings-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .focus-live { margin-left: 0; }
+  .focus-hero__time { font-size: 44px; line-height: 52px; }
+}

@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, oss-core]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_TERM_COLOR: always
+
+jobs:
+  web-and-extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        # Read the exact pnpm version from package.json.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build Chromium, Firefox and Safari extensions
+        run: node extension/scripts/build.mjs
+      - run: pnpm renderer:build
+      - name: Full JavaScript and TypeScript tests
+        run: pnpm test
+      - name: Check whitespace in the worktree and submitted changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git diff --check
+          if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]] && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git diff --check "$BASE_SHA" HEAD
+          else
+            git show --format= --check HEAD
+          fi
+      - name: Reject personal machine paths in tracked files
+        shell: python
+        run: |
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          # Catch the original owner's home/removable-drive paths, including
+          # JSON-escaped Windows paths. Do not echo matching private content.
+          pattern = re.compile(
+              rb"(?i)(?:/(?:home|users|media)/ka[y](?:/|\b)"
+              rb"|[a-z]:[\\/]+users[\\/]+ka[y](?:[\\/]+|\b))"
+          )
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+          failures = []
+          for raw in filter(None, paths):
+              path = pathlib.Path(raw.decode())
+              if path.is_symlink() or not path.is_file():
+                  continue
+              if pattern.search(path.read_bytes()):
+                  failures.append(str(path))
+          for path in failures:
+              print(f"Personal machine path found in {path}")
+          sys.exit(bool(failures))
+
+  rust-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            trackerd -> target
+            traybar -> target
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - name: Install Qt6 capture-helper build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y build-essential pkg-config qt6-base-dev
+      - name: Compile the Linux Qt6 helper (never run capture)
+        run: ionice -c3 make -C trackerd/native -j2
+      - name: Test tracker
+        run: ionice -c3 cargo nextest run --manifest-path trackerd/Cargo.toml --locked
+      - name: Test tray
+        run: ionice -c3 cargo nextest run --manifest-path traybar/Cargo.toml --locked
+
+  rust-cross-check:
+    name: Tracker compile check (${{ matrix.os }}, advisory)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    # evdev in Cargo.toml/signals.rs and std::os::unix elsewhere are currently
+    # unconditional. Keep actual compiler results visible until the xcap/x-win
+    # platform port milestone; these checks must not block Linux PRs yet.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: trackerd -> target
+      - run: cargo check --manifest-path trackerd/Cargo.toml --locked

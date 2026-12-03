@@ -1,0 +1,11 @@
+[Unit]
+Description=Vigil dashboard address (http://127.0.0.1:5610/), started on demand
+PartOf=graphical-session.target
+
+[Socket]
+ListenStream=127.0.0.1:5610
+NoDelay=true
+Service=vigil-app.service
+
+[Install]
+WantedBy=graphical-session.target

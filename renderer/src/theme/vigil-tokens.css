@@ -1,0 +1,149 @@
+/* Vigil design tokens: primitive -> semantic -> component. */
+:root {
+  /* Primitive color scale. */
+  --v-color-graphite-950: #141415;
+  --v-color-graphite-900: #101011;
+  --v-color-graphite-850: #19191b;
+  --v-color-graphite-800: #232325;
+  --v-color-graphite-700: #303034;
+  --v-color-graphite-600: #525258;
+  --v-color-slate-500: #85858b;
+  --v-color-slate-400: #a1a1a6;
+  --v-color-slate-200: #d7d7db;
+  --v-color-slate-100: #ededed;
+  --v-color-white: #ffffff;
+  --v-color-cobalt-500: #6e8cff;
+  --v-color-cobalt-400: #88a0ff;
+  --v-color-cobalt-200: #cad5ff;
+  --v-color-cyan-500: #4fc3da;
+  --v-color-coral-500: #ff654f;
+  --v-color-coral-400: #ff806d;
+  --v-color-green-500: #3ac49a;
+  --v-color-amber-500: #e5aa52;
+
+  /* Primitive geometry and type. */
+  --v-space-1: 0.25rem;
+  --v-space-2: 0.5rem;
+  --v-space-3: 0.75rem;
+  --v-space-4: 1rem;
+  --v-space-5: 1.25rem;
+  --v-space-6: 1.5rem;
+  --v-space-8: 2rem;
+  --v-space-10: 2.5rem;
+  --v-space-12: 3rem;
+  /* Fibonacci radii. Nested corners are concentric: inner = outer - padding
+     (a 13 px card with 8 px padding holds 5 px items; 8 px controls hold 3 px marks). */
+  --v-radius-xs: 3px;  /* bars, swatches, ticks */
+  --v-radius-sm: 5px;  /* badges, menu items, segments inside a padded group */
+  --v-radius-md: 8px;  /* buttons, inputs, nav items, segmented controls */
+  --v-radius-lg: 13px; /* cards, tiles, sheets' inner panels */
+  --v-radius-xl: 21px; /* the dock pill and large overlays */
+  --v-radius-round: 999px;
+  --v-font-xs: 0.75rem;
+  --v-font-sm: 0.8125rem;
+  --v-font-md: 0.9375rem;
+  --v-font-lg: 1.125rem;
+  --v-font-xl: 1.5rem;
+  --v-font-2xl: 2rem;
+  --v-line-tight: 1.2;
+  --v-line-normal: 1.5;
+  --v-border-width: 1px;
+  --v-focus-width: 2px;
+  --v-focus-offset: 2px;
+  --v-duration-fast: 120ms;
+  --v-duration-normal: 180ms;
+  --v-duration-slow: 260ms;
+  --v-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Semantic dark theme. */
+  color-scheme: dark;
+  --v-bg-app: var(--v-color-graphite-950);
+  --v-bg-canvas: var(--v-color-graphite-900);
+  --v-bg-surface: var(--v-color-graphite-850);
+  --v-bg-surface-raised: var(--v-color-graphite-800);
+  --v-bg-hover: var(--v-color-graphite-700);
+  --v-border-subtle: color-mix(in srgb, var(--v-color-slate-500) 24%, transparent);
+  --v-border-strong: color-mix(in srgb, var(--v-color-slate-400) 45%, transparent);
+  --v-text-primary: var(--v-color-slate-100);
+  --v-text-secondary: var(--v-color-slate-400);
+  --v-text-tertiary: var(--v-color-slate-500);
+  --v-accent: var(--v-color-cobalt-500);
+  --v-accent-hover: var(--v-color-cobalt-400);
+  --v-accent-contrast: var(--v-color-graphite-950);
+  --v-danger-contrast: var(--v-color-graphite-950);
+  --v-accent-soft: color-mix(in srgb, var(--v-color-cobalt-500) 18%, transparent);
+  --v-success: var(--v-color-green-500);
+  --v-warning: var(--v-color-amber-500);
+  --v-danger: var(--v-color-coral-500);
+  --v-accent-text: var(--v-color-cobalt-400);
+  --v-success-text: var(--v-color-green-500);
+  --v-warning-text: var(--v-color-amber-500);
+  --v-danger-text: var(--v-color-coral-400);
+  /* The one warm hue: a problem (over budget, unclassified backlog, capture paused). Same orange as the Distraction category. */
+  --v-attention: #d95926;
+  --v-attention-text: #f08a5d;
+  --v-attention-soft: color-mix(in srgb, #d95926 14%, transparent);
+  /* Healthy, non-focus data marks (neutral time, a budget that is still within its limit). */
+  --v-data-neutral: #6b7280;
+  --v-focus-ring: var(--v-color-cobalt-400);
+  --v-shadow-float: 0 16px 40px color-mix(in srgb, var(--v-color-graphite-950) 70%, transparent);
+
+  /* Component tokens. */
+  --v-titlebar-height: 56px;
+  --v-page-max: 1280px;
+  --v-bottom-dock-height: 64px;
+  --v-titlebar-brand-size: 26px;
+  --v-titlebar-button-width: 46px;
+  --v-titlebar-status-dot-size: 8px;
+  --v-titlebar-bg: var(--v-bg-canvas);
+  --v-titlebar-border: var(--v-border-subtle);
+  --v-nav-height: 36px;
+  --v-nav-radius: var(--v-radius-md);
+  --v-nav-fg: var(--v-text-secondary);
+  --v-nav-bg-hover: var(--v-bg-hover);
+  --v-nav-bg-active: var(--v-bg-surface-raised);
+  --v-nav-fg-active: var(--v-text-primary);
+  --v-panel-bg: var(--v-bg-surface);
+  --v-panel-border: var(--v-border-subtle);
+  --v-panel-radius: var(--v-radius-lg);
+  --v-control-height: 40px;
+  --v-control-bg: var(--v-bg-surface-raised);
+  --v-control-border: var(--v-border-strong);
+  --v-control-radius: var(--v-radius-md);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --v-bg-app: #f1f2f4;
+  --v-bg-canvas: #f8f9fa;
+  --v-bg-surface: var(--v-color-white);
+  --v-bg-surface-raised: #eef0f3;
+  --v-bg-hover: #e6e9ef;
+  --v-border-subtle: color-mix(in srgb, var(--v-color-graphite-700) 18%, transparent);
+  --v-border-strong: color-mix(in srgb, var(--v-color-graphite-700) 34%, transparent);
+  --v-text-primary: var(--v-color-graphite-900);
+  --v-text-secondary: var(--v-color-graphite-600);
+  --v-text-tertiary: var(--v-color-slate-500);
+  --v-accent: #4968dc;
+  --v-accent-hover: #3857c8;
+  --v-accent-contrast: var(--v-color-white);
+  --v-danger-contrast: var(--v-color-graphite-950);
+  --v-accent-soft: color-mix(in srgb, var(--v-color-cobalt-500) 16%, transparent);
+  --v-accent-text: #3857c8;
+  --v-success-text: #167a58;
+  --v-warning-text: #8a5a0a;
+  --v-danger-text: #c2331f;
+  --v-attention-text: #b2451b;
+  --v-attention-soft: color-mix(in srgb, #d95926 12%, transparent);
+  --v-data-neutral: #848d99;
+  --v-focus-ring: #4968dc;
+  --v-shadow-float: 0 16px 40px color-mix(in srgb, var(--v-color-graphite-700) 18%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --v-duration-fast: 0ms;
+    --v-duration-normal: 0ms;
+    --v-duration-slow: 0ms;
+  }
+}

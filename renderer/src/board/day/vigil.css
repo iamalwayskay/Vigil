@@ -1,0 +1,36 @@
+/*
+ * Vigil additions to the day board: the zoomable civil-day scroller used by
+ * the Timeline ribbon (`--day-zoom` widens the inner track 1×, 2× or 4×) and
+ * the screenshot viewer (a Facet Dialog).
+ */
+
+/* zoomable 00:00–24:00 scroller */
+.day-axis__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.day-axis__inner {
+  width: calc(100% * var(--day-zoom, 1));
+  min-width: 100%;
+}
+
+/* the viewer */
+.day-shot-zoom {
+  width: min(1200px, calc(100vw - 64px));
+  max-width: none !important;
+  max-height: calc(100vh - 64px);
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--v-radius-lg);
+  background: var(--v-bg-surface);
+}
+.day-shot-zoom__title { padding-right: 32px; font-size: 15px; font-weight: 600; }
+.day-shot-zoom__stage { min-height: 0; overflow: auto; border-radius: var(--v-radius-md); background: var(--v-bg-canvas); }
+.day-shot-zoom__stage img { display: block; width: 100%; height: auto; }
+.day-shot-zoom__meta { color: var(--v-text-secondary); font-size: 13px; }
+
+@media (max-width: 980px) {
+  .day-shot-zoom { width: calc(100vw - 32px); padding: 16px; }
+}

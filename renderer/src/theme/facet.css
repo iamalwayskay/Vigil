@@ -1,0 +1,83 @@
+/*
+  Facet (shadcn / ObsidianUI) bridge. One token system: every shadcn semantic
+  variable below points at a Vigil `--v-*` token, so light and dark follow
+  `:root[data-theme]` in vigil-tokens.css. This file carries no palette.
+
+  The `--facet-` prefix keeps these apart from the donor Plinth `--accent`,
+  `--border` and `--ring` variables.
+
+  Tailwind loads without its preflight (the renderer already has a reset) and
+  inside layers, so unlayered Vigil CSS always wins over a utility.
+*/
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../";
+
+@custom-variant dark (&:where(:root[data-theme='dark'], :root[data-theme='dark'] *));
+
+:root {
+  --default-transition-duration: var(--v-duration-fast);
+  --default-transition-timing-function: var(--v-ease-standard);
+  --facet-radius: var(--v-radius-md);
+  --facet-background: var(--v-bg-canvas);
+  --facet-foreground: var(--v-text-primary);
+  --facet-card: var(--v-bg-surface);
+  --facet-card-foreground: var(--v-text-primary);
+  --facet-popover: var(--v-bg-surface-raised);
+  --facet-popover-foreground: var(--v-text-primary);
+  --facet-primary: var(--v-accent);
+  --facet-primary-foreground: var(--v-accent-contrast);
+  --facet-secondary: var(--v-bg-surface-raised);
+  --facet-secondary-foreground: var(--v-text-primary);
+  --facet-muted: var(--v-bg-surface-raised);
+  --facet-muted-foreground: var(--v-text-secondary);
+  --facet-accent: var(--v-bg-hover);
+  --facet-accent-foreground: var(--v-text-primary);
+  --facet-destructive: var(--v-danger);
+  --facet-destructive-foreground: var(--v-danger-contrast);
+  --facet-border: var(--v-border-subtle);
+  --facet-input: var(--v-border-strong);
+  --facet-ring: var(--v-focus-ring);
+}
+
+@theme inline {
+  --color-background: var(--facet-background);
+  --color-foreground: var(--facet-foreground);
+  --color-card: var(--facet-card);
+  --color-card-foreground: var(--facet-card-foreground);
+  --color-popover: var(--facet-popover);
+  --color-popover-foreground: var(--facet-popover-foreground);
+  --color-primary: var(--facet-primary);
+  --color-primary-foreground: var(--facet-primary-foreground);
+  --color-secondary: var(--facet-secondary);
+  --color-secondary-foreground: var(--facet-secondary-foreground);
+  --color-muted: var(--facet-muted);
+  --color-muted-foreground: var(--facet-muted-foreground);
+  --color-accent: var(--facet-accent);
+  --color-accent-foreground: var(--facet-accent-foreground);
+  --color-destructive: var(--facet-destructive);
+  --color-destructive-foreground: var(--facet-destructive-foreground);
+  --color-border: var(--facet-border);
+  --color-input: var(--facet-input);
+  --color-ring: var(--facet-ring);
+  --color-success: var(--v-success);
+  --color-warning: var(--v-warning);
+  /* Fibonacci radii (vigil-tokens.css): items in menus 5, controls 8, cards 13. */
+  --radius-xs: var(--v-radius-xs);
+  --radius-sm: var(--v-radius-sm);
+  --radius-md: var(--v-radius-md);
+  --radius-lg: var(--v-radius-md);
+  --radius-xl: var(--v-radius-lg);
+  --radius-2xl: var(--v-radius-xl);
+  --font-sans: 'JetBrains Sans', system-ui, sans-serif;
+}
+
+/* Minimal replacement for the preflight rules Facet controls rely on. */
+@layer base {
+  *, ::before, ::after { border-color: var(--facet-border); }
+  button { background-color: transparent; border: 0 solid; padding: 0; cursor: pointer; }
+  button:disabled { cursor: default; }
+  input, select, textarea { background-color: transparent; border: 0 solid; border-radius: 0; }
+  table { border-collapse: collapse; }
+}

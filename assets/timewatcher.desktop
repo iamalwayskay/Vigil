@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Retired Time Watcher launcher
+Comment=Retired after migration to Vigil
+Exec=/usr/bin/false
+Terminal=false
+Hidden=true
+NoDisplay=true
+Categories=Utility;

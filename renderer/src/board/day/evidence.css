@@ -1,0 +1,17 @@
+/* Screen text inside the Timeline inspector's collapsed "Screen text" section.
+ * Unslop guidance by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
+.day-ocr-sections { display: flex; flex-direction: column; gap: 12px; }
+.day-ocr-section { display: flex; flex-direction: column; gap: 4px; }
+.day-ocr-section__title { margin: 0; color: var(--v-text-secondary); font-size: 12px; font-weight: 400; }
+.day-ocr-section__empty { margin: 0; }
+.day-ocr-section__text,
+.day-transcript {
+  padding: 8px 12px;
+  border-radius: var(--v-radius-sm);
+  background: var(--v-bg-canvas);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

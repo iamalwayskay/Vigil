@@ -1,0 +1,30 @@
+//! trackerd: Rust port of Vigil's Python tracker (`tracker/activitywatch_context`).
+
+pub mod classification_status;
+pub mod py;
+pub mod pytables;
+pub mod pytime;
+pub mod store;
+pub mod journal;
+pub mod checkins;
+pub mod backfill;
+pub mod capture_policy;
+pub mod core;
+pub mod http;
+pub mod reconcile;
+pub mod timeline;
+pub mod web;
+pub mod cli;
+pub mod config;
+pub mod service;
+pub mod collector;
+pub mod period;
+pub mod worker;
+pub mod imaging;
+pub mod ocr;
+pub mod proc;
+pub mod signals;
+pub mod memory;
+pub mod platform;
+pub mod classifier;
+pub mod ocr_tesseract;

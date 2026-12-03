@@ -1,0 +1,41 @@
+[Unit]
+Description=Vigil screenshot, OCR, input and activity tracker
+After=graphical-session.target
+PartOf=graphical-session.target
+BindsTo=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=DBUS_SESSION_BUS_ADDRESS
+ConditionEnvironment=XDG_SESSION_ID
+
+[Service]
+Type=simple
+ExecStart=@RELEASE@/trackerd/trackerd serve
+WorkingDirectory=@RELEASE@/trackerd
+Environment=VIGIL_CAPTURE_HELPER=@RELEASE@/trackerd/native/vigil-context-capture
+Environment=VIGIL_TRACKER_SOCKET=@RUNTIME_DIR@/vigil/tracker.sock
+Environment=XDG_DATA_HOME=@DATA_DIR@
+Environment=XDG_CONFIG_HOME=@CONFIG_DIR@
+Environment=OMP_NUM_THREADS=2
+Environment=OMP_WAIT_POLICY=PASSIVE
+Restart=always
+RestartSec=5
+UMask=0077
+RuntimeDirectory=vigil
+RuntimeDirectoryMode=0700
+Nice=0
+CPUWeight=100
+CPUQuota=200%
+IOWeight=10
+IOSchedulingClass=idle
+MemoryHigh=512M
+MemoryMax=1G
+TasksMax=64
+OOMScoreAdjust=500
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@DATA_DIR@ @STATE_DIR@ @CONFIG_DIR@ @RUNTIME_DIR@
+
+[Install]
+WantedBy=graphical-session.target

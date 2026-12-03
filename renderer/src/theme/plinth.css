@@ -1,0 +1,1861 @@
+/*
+  Plinth — trench-flow's look. Light, tactile, outlined.
+
+  Canvas and paper, 2px ink outline, 12px radius, a coral accent, and one primitive: the stacked
+  offset "press" — an ink base with a face that rests 4px up, lifts to 6px on hover and drops to
+  0 when pressed. JetBrains Sans is the single interface and display typeface.
+
+  Loaded by board/main.tsx before the page's own stylesheet.
+
+  Sections:
+    1. Fonts and tokens
+    2. Base: body, type, focus, selection, scrollbars
+    3. The four Plinth components as given (Uiverse.io by uiverse-astronaut, MIT): btn, field, card, check
+    4. Additions in the same language (pl-*): top bar, tabs, eyebrow, mark, panel, press, stat, select,
+       badge, list rows, icon button, layout
+    5. Bridge: shared panel, button and field classes in the same look
+*/
+
+@font-face {
+  font-family: 'JetBrains Sans';
+  src: url('./fonts/JetBrainsSans-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Sans';
+  src: url('./fonts/JetBrainsSans-Medium.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Sans';
+  src: url('./fonts/JetBrainsSans-SemiBold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Sans';
+  src: url('./fonts/JetBrainsSans-Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* —— 1. Tokens —— */
+
+:root {
+  color-scheme: light dark;
+
+  --pl-canvas: #ffffff;
+  --pl-paper: #faf7f2;
+  --pl-paper-deep: #f3efe8;
+  --pl-ink: #111111;
+  --pl-mute: #5a5a5a;
+  --pl-coral: #fd9b9b;
+  --pl-coral-soft: #ffe2db;
+  --pl-hairline: #ebe6dd;
+
+  /* Status: dark enough to read on paper, each with a soft fill. */
+  --pl-ok: #1f8a5b;
+  --pl-ok-soft: #dff3e8;
+  --pl-warn: #b7791f;
+  --pl-warn-soft: #fbeed0;
+  --pl-bad: #c0392b;
+  --pl-bad-soft: #fde0dc;
+  --pl-info: #2b6cb0;
+  --pl-info-soft: #dbe9f8;
+
+  --pl-rest: 4px;
+  --pl-hover: 6px;
+  --pl-edge: 2px;
+  --pl-radius: 12px;
+  --pl-radius-sm: 6px;
+  --pl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --pl-body: 'JetBrains Sans', system-ui, sans-serif;
+  --pl-display: var(--pl-body);
+  --pl-mono: var(--pl-body);
+
+  --pl-topbar: 56px;
+  --pl-lanebar: 52px;
+
+  /* The given components' own variables, so a bare __shell / __face / __box works outside its parent. */
+  --p-canvas: var(--pl-canvas);
+  --p-paper: var(--pl-paper);
+  --p-ink: var(--pl-ink);
+  --p-mute: var(--pl-mute);
+  --p-coral: var(--pl-coral);
+  --p-hairline: var(--pl-hairline);
+  --p-rest: var(--pl-rest);
+  --p-hover: var(--pl-hover);
+  --pc-canvas: var(--pl-canvas);
+  --pc-paper: var(--pl-paper);
+  --pc-ink: var(--pl-ink);
+  --pc-mute: var(--pl-mute);
+  --pc-hairline: var(--pl-hairline);
+  --pc-coral: var(--pl-coral);
+  --pc-coral-soft: var(--pl-coral-soft);
+  --pk-canvas: var(--pl-canvas);
+  --pk-ink: var(--pl-ink);
+  --pk-coral: var(--pl-coral);
+
+  /* Older token names, mapped to Plinth so anything still pointing at them reads right. */
+  --color-neutral-0: var(--pl-canvas);
+  --color-neutral-50: var(--pl-paper);
+  --color-neutral-100: var(--pl-paper-deep);
+  --color-neutral-200: var(--pl-hairline);
+  --color-neutral-400: #8a8a8a;
+  --color-neutral-500: var(--pl-mute);
+  --color-neutral-800: #2a2a2a;
+  --color-neutral-900: var(--pl-ink);
+  --color-teal-600: var(--pl-ink);
+  --color-teal-700: #000000;
+  --color-teal-soft: var(--pl-coral-soft);
+  --color-red-600: var(--pl-bad);
+  --color-amber-600: var(--pl-warn);
+  --color-green-600: var(--pl-ok);
+  --color-green-soft: var(--pl-ok-soft);
+
+  --bg: var(--pl-canvas);
+  --bg-elevated: var(--pl-paper);
+  --bg-panel: var(--pl-canvas);
+  --surface: var(--pl-canvas);
+  --surface-raised: var(--pl-paper);
+  --border: var(--pl-hairline);
+  --border-strong: var(--pl-ink);
+  --text: var(--pl-ink);
+  --text-muted: var(--pl-mute);
+  --accent: var(--pl-ink);
+  --accent-soft: var(--pl-coral-soft);
+  --on-accent: var(--pl-canvas);
+  --off-soft: var(--pl-paper-deep);
+  --danger: var(--pl-bad);
+  --success: var(--pl-ok);
+  --warning: var(--pl-warn);
+  --ring: var(--pl-coral);
+  --overlay: rgb(17 17 17 / 0.4);
+  --scrollbar: #d6d0c5;
+
+  --radius-sm: var(--pl-radius-sm);
+  --radius-md: var(--pl-radius);
+  --radius-lg: var(--pl-radius);
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgb(17 17 17 / 0.08);
+  --shadow-lg: 0 16px 40px rgb(17 17 17 / 0.12);
+  --shadow-context: 0 12px 32px rgb(17 17 17 / 0.12);
+  --glow-accent: 0 0 0 3px var(--pl-coral);
+
+  /* Upstream's glass materials, flattened. */
+  --material-chrome: var(--pl-canvas);
+  --material-panel: var(--pl-canvas);
+  --material-panel-heavy: var(--pl-canvas);
+  --material-sheet: var(--pl-canvas);
+  --material-edge: var(--pl-ink);
+  --blur-chrome: 0;
+  --blur-panel: 0;
+  --blur-sheet: 0;
+
+  /* The "solid" panel tokens, in Plinth. */
+  --solid-ink: var(--pl-ink);
+  --solid-paper: var(--pl-canvas);
+  --solid-muted: var(--pl-mute);
+  --solid-soft: var(--pl-paper-deep);
+  --solid-edge: var(--pl-edge);
+  --solid-edge-control: var(--pl-edge);
+  --solid-line: 1px;
+  --solid-shadow: none;
+  --solid-shadow-control: none;
+  --solid-shadow-hover: none;
+  --solid-blue: var(--pl-info);
+  --solid-blue-deep: #1d4f85;
+  --solid-red: var(--pl-bad);
+  --solid-red-deep: #8f261c;
+  --solid-yellow: var(--pl-coral);
+  --solid-green: var(--pl-ok);
+  --solid-font: var(--pl-body);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --pl-canvas: #0c0f14;
+  --pl-paper: #141922;
+  --pl-paper-deep: #1b2230;
+  --pl-ink: #f4f7fb;
+  --pl-mute: #9aa7b8;
+  --pl-coral: #ff5a47;
+  --pl-coral-soft: #3b211f;
+  --pl-hairline: #2b3545;
+  --pl-ok: #43c59e;
+  --pl-ok-soft: #14362f;
+  --pl-warn: #f2b84b;
+  --pl-warn-soft: #3b2f16;
+  --pl-bad: #ff5a62;
+  --pl-bad-soft: #3c1c24;
+  --pl-info: #6e8cff;
+  --pl-info-soft: #202b51;
+  --color-neutral-400: #768398;
+  --color-neutral-800: #d6dce7;
+  --color-neutral-900: var(--pl-ink);
+  --scrollbar: #465269;
+  --overlay: rgb(0 0 0 / 0.64);
+  --shadow-md: 0 10px 28px rgb(0 0 0 / 0.32);
+  --shadow-lg: 0 18px 48px rgb(0 0 0 / 0.42);
+  --shadow-context: 0 14px 38px rgb(0 0 0 / 0.38);
+}
+
+:root[data-theme='dark'] :is(.plinth-btn, .plinth-field) {
+  --p-canvas: var(--pl-canvas);
+  --p-paper: var(--pl-paper);
+  --p-ink: var(--pl-ink);
+  --p-mute: var(--pl-mute);
+  --p-coral: var(--pl-coral);
+  --p-hairline: var(--pl-hairline);
+}
+
+:root[data-theme='dark'] .plinth-card {
+  --pc-canvas: var(--pl-canvas);
+  --pc-paper: var(--pl-paper);
+  --pc-ink: var(--pl-ink);
+  --pc-mute: var(--pl-mute);
+  --pc-hairline: var(--pl-hairline);
+  --pc-coral: var(--pl-coral);
+  --pc-coral-soft: var(--pl-coral-soft);
+}
+
+:root[data-theme='dark'] .plinth-check {
+  --pk-canvas: var(--pl-canvas);
+  --pk-ink: var(--pl-ink);
+  --pk-coral: var(--pl-coral);
+}
+
+/* —— 2. Base —— */
+
+html,
+body {
+  background: var(--pl-canvas);
+  color: var(--pl-ink);
+  font-family: var(--pl-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* The dotted grid behind everything. */
+body {
+  background-color: var(--pl-canvas);
+  background-image: radial-gradient(var(--pl-hairline) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+}
+
+h1,
+h2,
+h3,
+.pl-display {
+  font-family: var(--pl-display);
+  letter-spacing: -0.02em;
+  color: var(--pl-ink);
+}
+
+::selection {
+  background: var(--pl-coral-soft);
+  color: var(--pl-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--pl-coral);
+  outline-offset: 3px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+/* —— 3. The four Plinth components, as given —— */
+
+/* From Uiverse.io by uiverse-astronaut */
+.plinth-btn {
+  --p-ink: #111111;
+  --p-coral: #fd9b9b;
+  --p-rest: 4px;
+  --p-hover: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  background: var(--p-ink);
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  cursor: pointer;
+  isolation: isolate;
+  font:
+    600 17px/1 "JetBrains Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.005em;
+}
+
+.plinth-btn__face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.85em 1.6em;
+  background: var(--p-coral);
+  color: var(--p-ink);
+  border: 2px solid var(--p-ink);
+  border-radius: 12px;
+  transform: translateY(calc(-1 * var(--p-rest)));
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+.plinth-btn:hover .plinth-btn__face {
+  transform: translateY(calc(-1 * var(--p-hover)));
+}
+
+.plinth-btn:active .plinth-btn__face {
+  transform: translateY(0);
+}
+
+.plinth-btn:focus-visible {
+  outline: 3px solid var(--p-coral);
+  outline-offset: 3px;
+}
+
+.plinth-btn__icon {
+  width: 1.05em;
+  height: 1.05em;
+  stroke-width: 2;
+}
+
+.plinth-btn__label {
+  display: inline-block;
+}
+
+/* From Uiverse.io by uiverse-astronaut */
+.plinth-field {
+  --p-canvas: #ffffff;
+  --p-paper: #faf7f2;
+  --p-ink: #111111;
+  --p-mute: #5a5a5a;
+  --p-coral: #fd9b9b;
+  --p-hairline: #ebe6dd;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 360px;
+  max-width: 100%;
+  font-family:
+    "JetBrains Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+
+.plinth-field__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--p-ink);
+}
+
+.plinth-field__shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--p-canvas);
+  border: 2px solid var(--p-ink);
+  border-radius: 12px;
+  padding: 0 0.9em;
+  transition:
+    box-shadow 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.plinth-field__shell:hover {
+  background: var(--p-paper);
+}
+
+.plinth-field__shell:focus-within {
+  box-shadow: 0 0 0 3px var(--p-coral);
+  background: var(--p-canvas);
+}
+
+.plinth-field__icon {
+  width: 20px;
+  height: 20px;
+  color: var(--p-mute);
+  flex: 0 0 auto;
+}
+
+.plinth-field__input {
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  font-size: 16px;
+  color: var(--p-ink);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  padding: 0.85em 0.6em;
+  min-width: 0;
+}
+
+.plinth-field__input::placeholder {
+  color: var(--p-mute);
+}
+
+.plinth-field__kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1em;
+  height: 1.7em;
+  padding: 0 0.45em;
+  font:
+    600 12px/1 "JetBrains Sans",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--p-ink);
+  background: var(--p-paper);
+  border: 1px solid var(--p-hairline);
+  border-radius: 6px;
+}
+
+/* From Uiverse.io by uiverse-astronaut */
+.plinth-card {
+  --pc-canvas: #ffffff;
+  --pc-paper: #faf7f2;
+  --pc-ink: #111111;
+  --pc-mute: #5a5a5a;
+  --pc-hairline: #ebe6dd;
+  --pc-coral: #fd9b9b;
+  --pc-coral-soft: #ffe2db;
+  position: relative;
+  display: inline-block;
+  width: 320px;
+  max-width: 100%;
+  background: var(--pc-ink);
+  border-radius: 12px;
+  isolation: isolate;
+  text-decoration: none;
+  color: inherit;
+  font-family:
+    "JetBrains Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+
+.plinth-card__face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  background: var(--pc-canvas);
+  border: 2px solid var(--pc-ink);
+  border-radius: 12px;
+  transform: translateY(-4px);
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+.plinth-card:hover .plinth-card__face {
+  transform: translateY(-6px);
+}
+
+.plinth-card:active .plinth-card__face {
+  transform: translateY(0);
+}
+
+.plinth-card:focus-visible {
+  outline: 3px solid var(--pc-coral);
+  outline-offset: 3px;
+}
+
+.plinth-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plinth-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.35em 0.7em;
+  background: var(--pc-coral-soft);
+  color: var(--pc-ink);
+  border: 1px solid var(--pc-ink);
+  border-radius: 999px;
+}
+
+.plinth-card__dot {
+  width: 6px;
+  height: 6px;
+  background: var(--pc-coral);
+  border-radius: 999px;
+}
+
+.plinth-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--pc-ink);
+  border-radius: 6px;
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+}
+
+.plinth-card__title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--pc-ink);
+  letter-spacing: -0.01em;
+}
+
+.plinth-card__body {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--pc-mute);
+}
+
+.plinth-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--pc-hairline);
+  font-size: 13px;
+  color: var(--pc-mute);
+}
+
+.plinth-card__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  border: 1px solid var(--pc-ink);
+  border-radius: 999px;
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.plinth-card:hover .plinth-card__arrow {
+  background: var(--pc-coral);
+  transform: translateX(2px);
+}
+
+/* From Uiverse.io by uiverse-astronaut */
+.plinth-check {
+  --pk-canvas: #ffffff;
+  --pk-ink: #111111;
+  --pk-coral: #fd9b9b;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  font:
+    500 16px/1.4 "JetBrains Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: var(--pk-ink);
+}
+
+.plinth-check__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.plinth-check__box {
+  position: relative;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background: var(--pk-ink);
+  border-radius: 6px;
+  flex: 0 0 auto;
+  isolation: isolate;
+}
+
+.plinth-check__box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pk-canvas);
+  border: 2px solid var(--pk-ink);
+  border-radius: 6px;
+  transform: translateY(-4px);
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.plinth-check__box::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 5px;
+  border-left: 2.5px solid var(--pk-ink);
+  border-bottom: 2.5px solid var(--pk-ink);
+  transform: translate(-55%, calc(-75% - 4px)) rotate(-45deg) scale(0);
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  z-index: 1;
+}
+
+.plinth-check:hover .plinth-check__box::before {
+  transform: translateY(-6px);
+}
+
+.plinth-check:hover .plinth-check__input:checked + .plinth-check__box::after {
+  transform: translate(-55%, calc(-75% - 6px)) rotate(-45deg) scale(1);
+}
+
+.plinth-check__input:checked + .plinth-check__box::before {
+  background: var(--pk-coral);
+}
+
+.plinth-check__input:checked + .plinth-check__box::after {
+  transform: translate(-55%, calc(-75% - 4px)) rotate(-45deg) scale(1);
+}
+
+.plinth-check__input:active + .plinth-check__box::before {
+  transform: translateY(0);
+}
+
+.plinth-check__input:checked:active + .plinth-check__box::after {
+  transform: translate(-55%, -75%) rotate(-45deg) scale(1);
+}
+
+.plinth-check__input:focus-visible + .plinth-check__box {
+  outline: 3px solid var(--pk-coral);
+  outline-offset: 3px;
+}
+
+.plinth-check__label {
+  line-height: 1;
+}
+
+/* —— 3b. Variants of the given four (same language, extra sizes and faces) —— */
+
+/* All components use the bundled proportional JetBrains Sans family. */
+.plinth-btn,
+.plinth-field,
+.plinth-card,
+.plinth-check,
+.plinth-field__kbd {
+  font-family: var(--pl-body);
+}
+
+/* Faces: coral is the default; ghost is canvas ("Watch the press"), paper is the quiet one. */
+.plinth-btn--ghost .plinth-btn__face {
+  background: var(--pl-canvas);
+}
+
+.plinth-btn--ghost:hover .plinth-btn__face {
+  background: var(--pl-paper);
+}
+
+.plinth-btn--paper .plinth-btn__face {
+  background: var(--pl-paper);
+}
+
+.plinth-btn--ink .plinth-btn__face {
+  background: var(--pl-ink);
+  color: var(--pl-canvas);
+}
+
+/* Sizes. */
+.plinth-btn--sm {
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.plinth-btn--sm .plinth-btn__face {
+  padding: 0.6em 1.1em;
+  border-radius: 10px;
+}
+
+.plinth-btn--xs {
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.plinth-btn--xs .plinth-btn__face {
+  gap: 6px;
+  padding: 0.5em 0.85em;
+  border-radius: 8px;
+}
+
+.plinth-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.plinth-btn--block .plinth-btn__face {
+  width: 100%;
+}
+
+.plinth-btn:disabled,
+.plinth-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.plinth-btn:disabled .plinth-btn__face,
+.plinth-btn[aria-disabled='true'] .plinth-btn__face {
+  transform: translateY(calc(-1 * var(--p-rest))) !important;
+}
+
+/* A field that fills its column, and a textarea in the same shell. */
+.plinth-field--full {
+  display: flex;
+  width: 100%;
+}
+
+.plinth-field__shell.is-area {
+  align-items: stretch;
+}
+
+textarea.plinth-field__input {
+  resize: vertical;
+  min-height: 96px;
+  padding: 0.75em 0.6em;
+  line-height: 1.45;
+}
+
+.plinth-field__input:disabled {
+  color: var(--pl-mute);
+  cursor: not-allowed;
+}
+
+.plinth-field__hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--pl-mute);
+}
+
+.plinth-field__error {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pl-bad);
+}
+
+/* A card that fills its grid cell. */
+.plinth-card--full {
+  display: block;
+  width: 100%;
+}
+
+.plinth-card--paper .plinth-card__face {
+  background: var(--pl-paper);
+}
+
+.plinth-card--soft .plinth-card__face {
+  background: var(--pl-coral-soft);
+}
+
+.plinth-card--coral .plinth-card__face {
+  background: var(--pl-coral);
+}
+
+/* A card that is not a link: no lift, no arrow. */
+.plinth-card--still .plinth-card__face,
+.plinth-card--still:hover .plinth-card__face {
+  transform: translateY(-4px);
+}
+
+.plinth-check--sm {
+  font-size: 14px;
+  gap: 10px;
+}
+
+.plinth-check--sm .plinth-check__box {
+  width: 18px;
+  height: 18px;
+}
+
+.plinth-check--sm .plinth-check__box::after {
+  width: 7px;
+  height: 4px;
+}
+
+/* A check whose label is a sentence that wraps. */
+.plinth-check--wrap {
+  align-items: flex-start;
+}
+
+.plinth-check--wrap .plinth-check__box {
+  margin-top: 1px;
+}
+
+.plinth-check--wrap .plinth-check__label {
+  line-height: 1.4;
+}
+
+.plinth-check.is-done .plinth-check__label {
+  color: var(--pl-mute);
+  text-decoration: line-through;
+}
+
+/* —— 4. Additions in the same language —— */
+
+/* Top bar: logo, the main sections, controls on the right. */
+.pl-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: var(--pl-topbar);
+  padding: 0 24px;
+  background: var(--pl-canvas);
+  border-bottom: var(--pl-edge) solid var(--pl-ink);
+}
+
+.pl-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--pl-ink);
+  font: 700 16px/1 var(--pl-display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.pl-logo__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--pl-coral);
+  border: 2px solid var(--pl-ink);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--pl-ink);
+  font: 700 15px/1 var(--pl-display);
+  transform: translateY(-1px);
+  transition: transform 120ms var(--pl-ease), box-shadow 120ms var(--pl-ease);
+}
+
+.pl-logo:hover .pl-logo__tile {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 0 var(--pl-ink);
+}
+
+.pl-logo:active .pl-logo__tile {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--pl-ink);
+}
+
+.pl-areas {
+  display: flex;
+  gap: 2px;
+  margin-left: 8px;
+}
+
+.pl-area {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--pl-mute);
+  font: 600 14px/1 var(--pl-body);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color 120ms var(--pl-ease), background-color 120ms var(--pl-ease);
+}
+
+.pl-area:hover {
+  color: var(--pl-ink);
+  background: var(--pl-paper);
+}
+
+.pl-area.is-active {
+  color: var(--pl-ink);
+}
+
+.pl-area.is-active::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 3px;
+  left: 12px;
+  height: 2px;
+  background: var(--pl-coral);
+  border-radius: 2px;
+}
+
+.pl-area__count {
+  padding: 2px 6px;
+  font-size: 11px;
+  background: var(--pl-coral);
+  color: var(--pl-ink);
+  border-radius: 999px;
+}
+
+.pl-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+/* Lane bar: inside an area, the lanes as the dark pill tabs, plus the area's own controls. */
+.pl-lanebar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--pl-lanebar);
+  padding: 8px 24px;
+  background: var(--pl-canvas);
+  border-bottom: 1px solid var(--pl-hairline);
+}
+
+.pl-lanebar__title {
+  font: 600 15px/1 var(--pl-display);
+  letter-spacing: -0.01em;
+  color: var(--pl-ink);
+  white-space: nowrap;
+}
+
+.pl-lanebar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* Tabs: the dark pill strip (Today · Week · Archive). */
+.pl-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  background: var(--pl-ink);
+  border-radius: 10px;
+}
+
+/* Tabs floating over the dotted canvas get a canvas halo so the dots don't touch them. */
+.pl-tabs--float {
+  box-shadow: 0 0 0 3px var(--pl-canvas);
+}
+
+.pl-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  color: #fff;
+  font: 600 13px/1 var(--pl-body);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms var(--pl-ease), color 120ms var(--pl-ease);
+}
+
+.pl-tab:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.pl-tab.is-active {
+  color: var(--pl-ink);
+  background: var(--pl-canvas);
+}
+
+.pl-tab.is-soon {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pl-tab.is-soon:hover {
+  background: transparent;
+}
+
+.pl-tab__count {
+  padding: 1px 6px;
+  font-size: 11px;
+  background: var(--pl-coral);
+  color: var(--pl-ink);
+  border-radius: 999px;
+}
+
+.pl-tab:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Eyebrow: the quiet label with the coral dot (THE PRESS, DISTILLED). */
+.pl-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pl-mute);
+  font: 500 12px/1 var(--pl-body);
+}
+
+.pl-eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--pl-coral);
+  border-radius: 999px;
+}
+
+.pl-eyebrow--pill {
+  padding: 8px 12px;
+  background: var(--pl-canvas);
+  border: 1px solid var(--pl-hairline);
+  border-radius: 999px;
+}
+
+.pl-eyebrow--plain::before {
+  display: none;
+}
+
+/* Mark: the coral-soft highlight behind a few words. */
+.pl-mark {
+  padding: 0.02em 0.18em;
+  background: var(--pl-coral-soft);
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Panel: the outlined surface. */
+.pl-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--pl-canvas);
+  border: var(--pl-edge) solid var(--pl-ink);
+  border-radius: var(--pl-radius);
+}
+
+.pl-panel--paper {
+  background: var(--pl-paper);
+}
+
+.pl-panel--soft {
+  background: var(--pl-coral-soft);
+}
+
+.pl-panel--quiet {
+  border-width: 1px;
+  border-color: var(--pl-hairline);
+}
+
+.pl-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--pl-hairline);
+}
+
+.pl-panel__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--pl-ink);
+  font: 600 15px/1.2 var(--pl-display);
+  letter-spacing: -0.01em;
+}
+
+.pl-panel__body {
+  padding: 18px;
+}
+
+.pl-panel__body--flush {
+  padding: 0;
+}
+
+.pl-panel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--pl-hairline);
+  font-size: 13px;
+  color: var(--pl-mute);
+}
+
+/* Press: wrap any panel to give it the stacked offset. Lifts only when it is a link or button. */
+.pl-press {
+  position: relative;
+  display: block;
+  background: var(--pl-ink);
+  border-radius: var(--pl-radius);
+  isolation: isolate;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pl-press > .pl-panel {
+  transform: translateY(calc(-1 * var(--pl-rest)));
+  transition: transform 120ms var(--pl-ease), background-color 180ms var(--pl-ease);
+  will-change: transform;
+}
+
+a.pl-press:hover > .pl-panel,
+button.pl-press:hover > .pl-panel {
+  transform: translateY(calc(-1 * var(--pl-hover)));
+}
+
+a.pl-press:active > .pl-panel,
+button.pl-press:active > .pl-panel {
+  transform: translateY(0);
+}
+
+button.pl-press {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Stat: the Components / Tokens / Press depth row. */
+.pl-stat {
+  gap: 10px;
+  padding: 16px 18px;
+}
+
+.pl-stat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pl-stat__label {
+  color: var(--pl-mute);
+  font: 500 12px/1 var(--pl-body);
+}
+
+.pl-stat__icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-ink);
+  border-radius: 6px;
+  color: var(--pl-ink);
+}
+
+.pl-stat__value {
+  color: var(--pl-ink);
+  font: 600 28px/1 var(--pl-display);
+  letter-spacing: -0.02em;
+}
+
+.pl-stat__sub {
+  font-size: 13px;
+  color: var(--pl-mute);
+}
+
+/* Select: any dropdown, in the field shell. */
+.pl-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 32px 0 12px;
+  background: var(--pl-canvas);
+  border: 2px solid var(--pl-ink);
+  border-radius: 10px;
+  color: var(--pl-ink);
+  font: 600 14px/1 var(--pl-body);
+  cursor: pointer;
+  transition: background-color 120ms var(--pl-ease), box-shadow 120ms var(--pl-ease);
+}
+
+.pl-select:hover {
+  background: var(--pl-paper);
+}
+
+.pl-select:focus-within {
+  box-shadow: 0 0 0 3px var(--pl-coral);
+}
+
+.pl-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pl-select__chev {
+  position: absolute;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  color: var(--pl-mute);
+  pointer-events: none;
+}
+
+.pl-select__kicker {
+  color: var(--pl-mute);
+  font-weight: 500;
+}
+
+/* Greyed when the page ignores it. */
+.pl-select.is-off {
+  border-style: dashed;
+  border-color: #b9b3a8;
+  color: var(--pl-mute);
+  cursor: default;
+}
+
+.pl-select.is-off:hover {
+  background: var(--pl-canvas);
+}
+
+/* Badge: the outlined pill. */
+.pl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.3em 0.7em;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-ink);
+  border-radius: 999px;
+  color: var(--pl-ink);
+  font: 600 12px/1 var(--pl-body);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.pl-badge--coral {
+  background: var(--pl-coral-soft);
+}
+
+.pl-badge--ok {
+  background: var(--pl-ok-soft);
+}
+
+.pl-badge--warn {
+  background: var(--pl-warn-soft);
+}
+
+.pl-badge--bad {
+  background: var(--pl-bad-soft);
+}
+
+.pl-badge--info {
+  background: var(--pl-info-soft);
+}
+
+.pl-badge--ink {
+  background: var(--pl-ink);
+  color: var(--pl-canvas);
+}
+
+.pl-badge--quiet {
+  border-color: var(--pl-hairline);
+  color: var(--pl-mute);
+}
+
+/* List rows, split by hairlines. */
+.pl-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--pl-hairline);
+  color: inherit;
+  text-decoration: none;
+}
+
+.pl-list > .pl-row:first-child {
+  border-top: 0;
+}
+
+a.pl-row,
+button.pl-row {
+  cursor: pointer;
+  transition: background-color 120ms var(--pl-ease);
+}
+
+a.pl-row:hover,
+button.pl-row:hover {
+  background: var(--pl-paper);
+}
+
+button.pl-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+.pl-row__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-ink);
+  border-radius: 6px;
+  color: var(--pl-ink);
+}
+
+.pl-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pl-row__title {
+  display: block;
+  color: var(--pl-ink);
+  font: 600 14px/1.3 var(--pl-body);
+}
+
+.pl-row__sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pl-mute);
+}
+
+.pl-row__meta {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--pl-mute);
+  white-space: nowrap;
+}
+
+.pl-row__arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-ink);
+  border-radius: 999px;
+  color: var(--pl-ink);
+  transition: background-color 180ms var(--pl-ease), transform 180ms var(--pl-ease);
+}
+
+a.pl-row:hover .pl-row__arrow,
+.pl-press:hover .pl-row__arrow {
+  background: var(--pl-coral);
+  transform: translateX(2px);
+}
+
+/* Icon button: a square outlined control. */
+.pl-iconbtn {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: var(--pl-canvas);
+  border: 2px solid var(--pl-ink);
+  border-radius: 9px;
+  color: var(--pl-ink);
+  cursor: pointer;
+  transition: background-color 120ms var(--pl-ease), transform 80ms var(--pl-ease);
+}
+
+.pl-iconbtn:hover {
+  background: var(--pl-paper);
+}
+
+.pl-iconbtn:active {
+  transform: translateY(1px);
+}
+
+.pl-iconbtn.is-quiet {
+  border-color: var(--pl-hairline);
+  color: var(--pl-mute);
+}
+
+.pl-iconbtn.is-quiet:hover {
+  border-color: var(--pl-ink);
+  color: var(--pl-ink);
+}
+
+.pl-iconbtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Plain text link. */
+.pl-link {
+  color: var(--pl-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--pl-coral);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.pl-link:hover {
+  background: var(--pl-coral-soft);
+}
+
+/* Empty state. */
+.pl-empty {
+  padding: 24px 18px;
+  color: var(--pl-mute);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Keyboard hint. */
+.pl-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1em;
+  height: 1.7em;
+  padding: 0 0.45em;
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-hairline);
+  border-radius: 6px;
+  color: var(--pl-ink);
+  font: 600 12px/1 var(--pl-body);
+  letter-spacing: 0.02em;
+}
+
+/* Layout: the shell, and a page inside it. */
+.pl-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.pl-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Tool pages scroll inside their own panels; the content area holds still. */
+.pl-content.is-tool {
+  overflow: hidden;
+}
+
+.pl-content.is-tool > .hub-root,
+.pl-content.is-tool > .board-root,
+.pl-content.is-tool > .bd-root,
+.pl-content.is-tool > .solid-page {
+  height: 100%;
+}
+
+.pl-page {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 32px 72px;
+}
+
+.pl-page--wide {
+  max-width: none;
+}
+
+.pl-h1 {
+  font: 600 clamp(28px, 3vw, 40px) / 1.1 var(--pl-display);
+  letter-spacing: -0.03em;
+  color: var(--pl-ink);
+}
+
+.pl-h2 {
+  font: 600 20px/1.2 var(--pl-display);
+  letter-spacing: -0.02em;
+  color: var(--pl-ink);
+}
+
+.pl-lead {
+  max-width: 60ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--pl-mute);
+}
+
+.pl-rule {
+  height: 0;
+  border: 0;
+  border-top: var(--pl-edge) solid var(--pl-ink);
+}
+
+.pl-rule--hair {
+  border-top-width: 1px;
+  border-top-color: var(--pl-hairline);
+}
+
+/* Framed apps fill the content area, over the canvas. */
+.ws-generate {
+  position: absolute;
+  inset: 0;
+  background: var(--pl-canvas);
+}
+
+.ws-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--pl-canvas);
+  color-scheme: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plinth-btn__face,
+  .plinth-card__face,
+  .plinth-check__box::before,
+  .plinth-check__box::after,
+  .pl-press > .pl-panel,
+  .pl-logo__tile {
+    transition: none !important;
+  }
+}
+
+/* —— 5. Bridge: the tool pages' shared classes, in Plinth —— */
+
+/* Tool pages: the gap between the header card and the panels, 16px from the window. */
+.solid-page {
+  color-scheme: inherit;
+  color: var(--pl-ink);
+}
+
+.solid-page.hub-root,
+.solid-page.board-root,
+.hub-root,
+.board-root {
+  gap: 16px;
+  padding: 16px 24px 20px;
+}
+
+.solid-page :is(h1, h2, h3) {
+  font-family: var(--pl-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+/* The header card and the panels: outlined, rounded, no hard shadow. */
+.solid-page .solid-panel,
+.solid-page .tool-panel,
+.solid-page .board-top {
+  background: var(--pl-canvas);
+  border: var(--pl-edge) solid var(--pl-ink);
+  border-radius: var(--pl-radius);
+  box-shadow: none;
+  color: var(--pl-ink);
+}
+
+.solid-page .board-top {
+  min-height: 80px;
+  padding: 12px 20px;
+}
+
+.solid-page .board-title {
+  font-size: clamp(22px, 2vw, 28px);
+}
+
+.solid-page .board-sub {
+  font-weight: 500;
+  color: var(--pl-mute);
+}
+
+.solid-page .tool-icon {
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-ink);
+  border-radius: 8px;
+  color: var(--pl-ink);
+}
+
+.solid-page .tool-icon > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.solid-page .tool-panel-head {
+  border-bottom: 1px solid var(--pl-hairline);
+}
+
+.solid-page .tool-panel-title {
+  font-size: 18px;
+}
+
+.solid-page .tool-panel-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--pl-mute);
+}
+
+/* Buttons: the outlined press, small. Primary gets the coral face. */
+.solid-page :is(.studio-btn, .studio-btn-primary) {
+  position: relative;
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--pl-canvas);
+  border: 2px solid var(--pl-ink);
+  border-radius: 10px;
+  color: var(--pl-ink);
+  font: 600 13px/1 var(--pl-body);
+  letter-spacing: -0.005em;
+  text-transform: none;
+  box-shadow: 0 var(--pl-rest) 0 var(--pl-ink);
+  transform: translateY(calc(-1 * var(--pl-rest) / 2));
+  transition: transform 120ms var(--pl-ease), box-shadow 120ms var(--pl-ease), background-color 180ms var(--pl-ease);
+}
+
+.solid-page .studio-btn-primary {
+  width: auto;
+  background: var(--pl-coral);
+  color: var(--pl-ink);
+}
+
+.solid-page :is(.studio-btn, .studio-btn-primary):hover:not(:disabled) {
+  background: var(--pl-paper);
+  transform: translateY(calc(-1 * var(--pl-hover) / 2 - 1px));
+  box-shadow: 0 var(--pl-hover) 0 var(--pl-ink);
+}
+
+.solid-page .studio-btn-primary:hover:not(:disabled) {
+  background: var(--pl-coral);
+}
+
+.solid-page :is(.studio-btn, .studio-btn-primary):active:not(:disabled) {
+  transform: translateY(calc(var(--pl-rest) / 2));
+  box-shadow: 0 0 0 var(--pl-ink);
+}
+
+.solid-page :is(.studio-btn, .studio-btn-primary):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.solid-page .board-icon-btn {
+  min-height: 36px;
+  width: 36px;
+  padding: 0;
+}
+
+/* Fields: the field shell. */
+.solid-page :is(.studio-input, .studio-select) {
+  padding: 0.6rem 0.75rem;
+  background: var(--pl-canvas);
+  border: 2px solid var(--pl-ink);
+  border-radius: 10px;
+  color: var(--pl-ink);
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.solid-page :is(.studio-input, .studio-select):hover:not(:disabled) {
+  background: var(--pl-paper);
+}
+
+.solid-page :is(.studio-input, .studio-select):focus {
+  background: var(--pl-canvas);
+  border-color: var(--pl-ink);
+  box-shadow: 0 0 0 3px var(--pl-coral);
+  outline: none;
+}
+
+.solid-page :is(.studio-input, .studio-select)[aria-invalid='true'] {
+  border-color: var(--pl-bad);
+}
+
+.solid-page ::placeholder {
+  color: var(--pl-mute);
+  opacity: 1;
+}
+
+.solid-page .studio-label {
+  color: var(--pl-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.solid-page .studio-field-error {
+  color: var(--pl-bad);
+  font-weight: 600;
+}
+
+/* Chips and segments: outlined pills; the chosen one is ink. */
+.solid-page .studio-chip {
+  background: var(--pl-canvas);
+  border: 1px solid var(--pl-ink);
+  border-radius: 999px;
+  color: var(--pl-ink);
+  font-weight: 600;
+}
+
+.solid-page .studio-chip:hover {
+  background: var(--pl-paper);
+}
+
+.solid-page .studio-chip.is-active {
+  background: var(--pl-ink);
+  color: var(--pl-canvas);
+}
+
+.solid-page .tool-seg,
+.solid-page .studio-segment {
+  gap: 2px;
+  padding: 3px;
+  background: var(--pl-ink);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.solid-page .tool-seg-item,
+.solid-page .studio-segment-item {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  font: 600 13px/1 var(--pl-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.solid-page .tool-seg-item + .tool-seg-item,
+.solid-page .studio-segment-item + .studio-segment-item {
+  border-left: 0;
+}
+
+.solid-page .tool-seg-item:hover:not(.is-on),
+.solid-page .studio-segment-item:hover:not([aria-selected='true']) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.solid-page .tool-seg-item.is-on,
+.solid-page .studio-segment-item[aria-selected='true'] {
+  background: var(--pl-canvas);
+  color: var(--pl-ink);
+}
+
+/* The stat box in a tool header. */
+.solid-page .tool-stats {
+  background: var(--pl-paper);
+  border: 1px solid var(--pl-ink);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.solid-page .tool-stats > div + div {
+  border-left: 1px solid var(--pl-hairline);
+}
+
+.solid-page .studio-card-surface,
+.solid-page .studio-tile {
+  background: var(--pl-canvas);
+  border: 1px solid var(--pl-hairline);
+  border-radius: var(--pl-radius);
+}
+
+.solid-page .studio-tile.is-selected {
+  border-color: var(--pl-ink);
+  box-shadow: 0 0 0 3px var(--pl-coral);
+}
+
+.solid-page .studio-skeleton {
+  background: var(--pl-paper-deep);
+  border-radius: 8px;
+}
+
+.solid-page ::selection {
+  background: var(--pl-coral-soft);
+  color: var(--pl-ink);
+}
+
+.solid-page :focus-visible {
+  outline: 3px solid var(--pl-coral);
+  outline-offset: 2px;
+}

@@ -1,0 +1,7 @@
+{
+  "name": "com.vigil.bridge",
+  "description": "Vigil read-only focus policy and local pairing bridge",
+  "path": "@HOST_PATH@",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://@CHROMIUM_EXTENSION_ID@/"]
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Periodically classify Vigil's retained activity backlog
+PartOf=graphical-session.target
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+AccuracySec=30s
+Unit=vigil-classifier.service
+
+[Install]
+WantedBy=graphical-session.target

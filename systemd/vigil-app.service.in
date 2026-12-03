@@ -1,0 +1,19 @@
+[Unit]
+Description=Vigil dashboard server (exits after 10 idle minutes)
+Requires=vigil-app.socket
+After=vigil-app.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/node @RELEASE@/app/app-server/server.mjs
+Environment=VIGIL_GUARD_LAYOUT=vigil
+Environment=XDG_CONFIG_HOME=@CONFIG_DIR@
+Environment=XDG_STATE_HOME=@STATE_DIR@
+Environment=XDG_DATA_HOME=@DATA_DIR@
+Environment=XDG_RUNTIME_DIR=@RUNTIME_DIR@
+# Exit 0 after idle is the normal end; the socket starts it again on demand.
+Restart=no
+UMask=0077
+Nice=5
+MemoryMax=192M
+TasksMax=32

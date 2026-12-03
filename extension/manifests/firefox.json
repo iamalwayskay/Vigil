@@ -1,0 +1,1 @@
+{ "background": { "scripts": ["background.mjs"], "type": "module" }, "browser_specific_settings": { "gecko": { "id": "vigil@vigil.local", "strict_min_version": "121.0" } } }

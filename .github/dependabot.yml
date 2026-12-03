@@ -1,0 +1,30 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      javascript:
+        patterns: ['*']
+  - package-ecosystem: cargo
+    directory: /trackerd
+    schedule:
+      interval: weekly
+    groups:
+      tracker:
+        patterns: ['*']
+  - package-ecosystem: cargo
+    directory: /traybar
+    schedule:
+      interval: weekly
+    groups:
+      tray:
+        patterns: ['*']

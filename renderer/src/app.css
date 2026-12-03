@@ -1,0 +1,125 @@
+/* Vigil shell and the small compatibility layer over the adapted Plinth board. */
+@layer base { *, *::before, *::after { box-sizing: border-box; } }
+
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+
+body {
+  background: var(--v-bg-app);
+  color: var(--v-text-primary);
+  font-family: 'JetBrains Sans', system-ui, sans-serif;
+  font-size: var(--v-font-md);
+  line-height: var(--v-line-normal);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  button, input, select, textarea { font: inherit; color: inherit; }
+  /* Links never take the browser's blue or visited purple: Facet buttons rendered as <a> set their own colour. */
+  a, a:link, a:visited { color: inherit; text-decoration: none; }
+  img, svg { display: inline-block; vertical-align: middle; }
+}
+
+:root {
+  --pl-canvas: var(--v-bg-surface);
+  --pl-paper: var(--v-bg-surface-raised);
+  --pl-paper-deep: var(--v-bg-canvas);
+  --pl-ink: var(--v-text-primary);
+  --pl-mute: var(--v-text-secondary);
+  --pl-coral: var(--v-accent);
+  --pl-coral-soft: var(--v-accent-soft);
+  --pl-hairline: var(--v-border-subtle);
+  --pl-ok: var(--v-success);
+  --pl-warn: var(--v-warning);
+  --pl-bad: var(--v-danger);
+  --pl-info: var(--v-accent);
+  --pl-body: 'JetBrains Sans', system-ui, sans-serif;
+  --pl-display: var(--pl-body);
+}
+
+:focus-visible { outline: var(--v-focus-width) solid var(--v-focus-ring); outline-offset: var(--v-focus-offset); }
+
+.vigil-app {
+  display: grid;
+  grid-template-rows: var(--v-titlebar-height) minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  background: var(--v-bg-app);
+}
+
+/* Top dock: one 56 px bar, solid surface and a hairline. Brand and live dot left, the four spaces
+   centred (a 3-column grid keeps them centred whatever the side widths), theme switch right.
+   The whole bar drags a frameless window; controls opt out. */
+.vigil-titlebar {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--v-space-4);
+  min-width: 0;
+  padding: 0 var(--v-space-4);
+  background: var(--v-titlebar-bg);
+  border-bottom: var(--v-border-width) solid var(--v-titlebar-border);
+  color: var(--v-text-primary);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.vigil-titlebar__brand { display: inline-flex; align-items: center; gap: var(--v-space-2); min-width: 0; font-size: 15px; font-weight: 600; }
+.vigil-titlebar__brand img { width: 24px; height: 24px; border-radius: var(--v-radius-sm); }
+.vigil-titlebar__status { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-left: var(--v-space-2); color: var(--v-text-secondary); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.vigil-titlebar__status-text { overflow: hidden; text-overflow: ellipsis; }
+.vigil-titlebar__dot { width: 8px; height: 8px; flex: none; border-radius: var(--v-radius-round); background: var(--v-text-tertiary); }
+.vigil-titlebar__status.is-connected .vigil-titlebar__dot { background: var(--v-success); }
+.vigil-titlebar__status.is-unavailable { color: var(--v-danger-text); }
+.vigil-titlebar__status.is-unavailable .vigil-titlebar__dot { background: var(--v-danger); }
+.vigil-titlebar__controls { display: flex; align-items: center; justify-content: flex-end; gap: var(--v-space-1); -webkit-app-region: no-drag; }
+.vigil-titlebar__control { width: 36px; height: 36px; border-radius: var(--v-radius-md); }
+
+/* The four spaces: a 13 px pill group with 4 px padding around 8 px items (concentric: 8 + 4 ≈ 13). */
+.vigil-nav { display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--v-border-subtle); border-radius: var(--v-radius-lg); background: var(--v-bg-surface); -webkit-app-region: no-drag; }
+.vigil-nav__item { height: var(--v-nav-height); gap: var(--v-space-2); padding: 0 14px; border-radius: var(--v-radius-md); color: var(--v-nav-fg); font-weight: 500; }
+.vigil-nav__item svg { width: 16px; height: 16px; }
+.vigil-nav__item:hover { color: var(--v-nav-fg-active); background: var(--v-nav-bg-hover); }
+.vigil-nav__item[data-active] { color: var(--v-nav-fg-active); background: var(--v-nav-bg-active); box-shadow: inset 0 0 0 1px var(--v-border-subtle); }
+.vigil-nav__item[data-active] svg { color: var(--v-accent); }
+
+/* The one scroll container. The stable gutter keeps the centred page in place across routes and ranges. */
+.vigil-content { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; background: var(--v-bg-app); scrollbar-color: var(--v-border-strong) transparent; }
+.vigil-page { width: 100%; max-width: var(--v-page-max); min-width: 0; margin: 0 auto; padding: 0 var(--v-space-8); }
+.vigil-route { min-height: 100%; }
+
+@media (max-width: 900px) {
+  .vigil-titlebar__status-text { display: none; }
+  .vigil-nav__item { padding: 0 10px; }
+}
+
+/* Phones: the same four links become a fixed bottom dock, icon over label (iOS / Dayflow style). */
+@media (max-width: 650px) {
+  .vigil-titlebar { grid-template-columns: minmax(0, 1fr) auto; padding: 0 var(--v-space-2) 0 var(--v-space-4); }
+  .vigil-page { padding: 0 var(--v-space-4) calc(var(--v-bottom-dock-height) + var(--v-space-4) + env(safe-area-inset-bottom)); }
+  .vigil-nav {
+    position: fixed;
+    z-index: 30;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    height: calc(var(--v-bottom-dock-height) + env(safe-area-inset-bottom));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--v-border-subtle);
+    border-radius: 0;
+    background: var(--v-titlebar-bg);
+  }
+  .vigil-nav__item { flex-direction: column; gap: 2px; height: 52px; min-width: 0; padding: 0; font-size: 11px; line-height: 14px; }
+  .vigil-nav__item svg { width: 20px; height: 20px; }
+  .vigil-nav__item[data-active] { background: transparent; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .vigil-route { animation: none; } }
+
+/* One icon stroke everywhere, including icons inside Facet components (unslop: one set, one stroke). */
+.vigil-app svg.lucide { stroke-width: 1.5; }

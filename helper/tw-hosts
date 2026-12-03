@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# tw-hosts — TimeWatcher root helper. Manages a marker block in /etc/hosts.
+# Usage: tw-hosts block domain1 domain2 ...   |   tw-hosts unblock
+set -euo pipefail
+HOSTS=/etc/hosts
+BEGIN='# >>> timewatcher >>>'
+END='# <<< timewatcher <<<'
+
+strip_block() {  # remove existing marker block (idempotent, orphan-marker safe)
+  local tmp; tmp=$(mktemp /etc/hosts.tw.XXXXXX)
+  # While skipping, only swallow 0.0.0.0 lines — an unpaired BEGIN marker can
+  # never delete unrelated trailing content.
+  awk -v b="$BEGIN" -v e="$END" \
+    '$0==b{skip=1;next} $0==e{skip=0;next} skip && /^0\.0\.0\.0 /{next} {skip=0; print}' \
+    "$HOSTS" > "$tmp"
+  chmod 644 "$tmp"; mv "$tmp" "$HOSTS"
+}
+
+[ -L "$HOSTS" ] && { echo "hosts is a symlink" >&2; exit 3; }
+exec 9>/run/tw-hosts.lock; flock 9   # serialize concurrent invocations
+
+case "${1:-}" in
+  block)
+    shift
+    [ "$#" -ge 1 ] && [ "$#" -le 200 ] || { echo "1..200 domains required" >&2; exit 2; }
+    for d in "$@"; do
+      [[ "$d" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] \
+        || { echo "invalid domain: $d" >&2; exit 2; }
+    done
+    strip_block
+    { echo "$BEGIN"
+      for d in "$@"; do printf '0.0.0.0 %s\n0.0.0.0 www.%s\n' "$d" "$d"; done
+      echo "$END"; } >> "$HOSTS"
+    ;;
+  unblock) strip_block ;;
+  *) echo "usage: tw-hosts block <domains...> | tw-hosts unblock" >&2; exit 2 ;;
+esac
+resolvectl flush-caches 2>/dev/null || true

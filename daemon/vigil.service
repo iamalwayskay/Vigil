@@ -1,0 +1,16 @@
+[Unit]
+Description=Vigil enforcement guard
+
+[Service]
+Type=simple
+UMask=0077
+Environment=VIGIL_GUARD_LAYOUT=vigil
+Environment=VIGIL_ACTION_SECRET=%h/.local/state/vigil/vigil-actions.secret
+ExecStart=/usr/bin/node @RELEASE@/app/daemon/timewatcherd.mjs
+# Clearing the hosts block on every exit keeps the guard fail-open.
+ExecStopPost=/usr/bin/sudo -n /usr/local/sbin/tw-hosts unblock
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

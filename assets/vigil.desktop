@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Vigil
+Comment=Local productivity review and focus management
+Exec=@RELEASE@/vigil
+Icon=@RELEASE@/app/assets/icon.png
+Terminal=false
+StartupWMClass=Vigil
+Categories=Utility;

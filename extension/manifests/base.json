@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Vigil",
+  "version": "1.0.1",
+  "description": "Private local browser activity tracking and focus-session site blocking.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms",
+    "nativeMessaging",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "icons": {
+    "128": "assets/icon128.png"
+  },
+  "action": {
+    "default_title": "Vigil",
+    "default_popup": "popup.html",
+    "default_icon": "assets/icon128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'"
+  }
+}

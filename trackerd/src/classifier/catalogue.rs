@@ -101,8 +101,8 @@ pub fn score_catalogue(hw: &HardwareProfile, installed: &[String]) -> Vec<Catalo
             "Balanced local screenshot and text understanding.",
         ),
         (
-            "laya-decider",
-            "Laya Decider",
+            "decision-router",
+            "Decision Router (local HTTP)",
             "decider",
             "decision_router",
             None,
@@ -165,7 +165,7 @@ pub fn hardware_report() -> Value {
     let found = super::detect::detect_local_models();
     let mut installed: Vec<_> = found.models.into_iter().map(|m| m.name).collect();
     if found.decision_router_url.is_some() {
-        installed.push("laya-decider".into());
+        installed.push("decision-router".into());
     }
     let catalogue = score_catalogue(&hardware, &installed);
     json!({"hardware":hardware.value(),"recommended_id":recommended_id(&catalogue),"catalogue":catalogue.iter().map(CatalogueEntry::value).collect::<Vec<_>>()})

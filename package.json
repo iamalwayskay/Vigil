@@ -17,7 +17,9 @@
     "renderer:build": "vite build --config renderer/vite.config.ts",
     "test:tray": "env CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-2} ionice -c3 nice -n 10 cargo test --manifest-path traybar/Cargo.toml --locked",
     "verify": "pnpm test && pnpm test:tray && pnpm test:trackerd && git diff --check",
-    "test:trackerd": "env CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-2} ionice -c3 cargo test --manifest-path trackerd/Cargo.toml --locked"
+    "test:trackerd": "env CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-2} ionice -c3 cargo test --manifest-path trackerd/Cargo.toml --locked",
+    "start": "node scripts/vigil-local.mjs",
+    "mcp": "node mcp/vigil-mcp.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",

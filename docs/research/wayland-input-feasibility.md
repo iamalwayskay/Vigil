@@ -1,6 +1,8 @@
 # Wayland input feasibility — Phase 3 Task 7
 
-Recorded 2026-10-09/10. Result: **aggregate input capability remains absent** on
+Historical research recorded 2026-10-09/10, for a retired capture implementation. The current tracker uses Linux evdev for input pulses when available; this research does not assess that implementation. See [Getting started](../GETTING-STARTED.md).
+
+At the time, Result: **aggregate input capability remains absent** on
 both desktops. No input buckets or fabricated zero counts are emitted. This is
 source inspection and local package/header inventory, not live event coverage.
 No D-Bus/session/input probe, script load, nested desktop, plugin installation,
@@ -47,8 +49,7 @@ input availability or absence of runtime APIs. No packages were installed.
 
 Pins were resolved with read-only `git ls-remote` tag/peeled-tag queries. KWin
 sources referenced here are GPL-2.0-or-later; no source code was adopted. GNOME
-source was inspected only. Metadata adapter provenance is in
-[UPSTREAM.md](../../adapters/kde/UPSTREAM.md).
+source was inspected only. The metadata adapter referenced in this historical study is no longer present in the repository.
 
 ## Feasibility matrix
 

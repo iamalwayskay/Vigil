@@ -11,7 +11,7 @@ Activity tracker: one local browser dashboard (http://vigil.localhost:5610/, the
 
 ## Layout
 
-`traybar/` the always-on Rust tray (`vigil-tray`, unit `vigil-tray.service`): icon, menu, focus start, pause, status, intervention trigger, Open Vigil (xdg-open of the dashboard address); `app-server/` the on-demand local server (`vigil-app.socket` on 127.0.0.1:5610, `vigil-app.service` exits after 10 idle minutes) with every channel handler; `renderer/` rendering (React); `capture/` observations and storage; `daemon/` enforcement; `shared/` dependency-free ESM; `helper/tw-hosts` the root boundary.
+`traybar/` the always-on Rust tray (`vigil-tray`, unit `vigil-tray.service`): icon, menu, focus start, pause, status, intervention trigger, Open Vigil (xdg-open of the dashboard address); `app-server/` the on-demand local server (`vigil-app.socket` on 127.0.0.1:5610, `vigil-app.service` exits after 10 idle minutes) with every channel handler; `renderer/` rendering (React); `trackerd/` observations and storage; `daemon/` enforcement; `shared/` dependency-free ESM; `helper/tw-hosts` the root boundary.
 
 ## Hardware
 
@@ -21,7 +21,7 @@ Activity tracker: one local browser dashboard (http://vigil.localhost:5610/, the
 
 ## Invariants
 
-- No Electron anywhere: the release ships `app-server/` run by `/usr/bin/node` (v18: no newer Node APIs there) and no sudo step. `npm run app` serves the built renderer locally.
+- No Electron anywhere: the release ships `app-server/` run by `/usr/bin/node` (v18: no newer Node APIs there) and no sudo step. `pnpm app` serves the built renderer locally; `pnpm start` starts the tracker and dashboard together.
 - One authoritative tracking coordinator; unavailable never means recording. Tests and assembly never start or enable capture.
 - Untrusted DOM content goes through `h()` as text nodes and attributes; no innerHTML. The one bridge is the channel table in `shared/app-channels.mjs` (server routes and `renderer/src/http-bridge.ts` both use it); no renderer FS/SQL/shell. The server binds only 127.0.0.1; API calls need the token file `~/.config/vigil/app-token` (0600, never logged or printed) or its HttpOnly SameSite=Strict cookie plus the exact page Origin; bad Host or foreign Origin is refused.
 - State is written with `writeAtomic` (tmp, fsync, rename); guard idle is zero-write.

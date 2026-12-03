@@ -28,5 +28,5 @@ State files use atomic writes. The idle guard avoids writes. The renderer bounds
 
 - [Getting started](GETTING-STARTED.md) for paths, ports and platform limits.
 - [Runbook](RUNBOOK.md) for operation and isolated checks.
-- [Tracker storage notes](capture/schema-v1.md) for the current source of truth.
+- [Tracker storage](../trackerd/src/store.rs) for the storage implementation.
 - [Design](../DESIGN.md) for the dashboard's layout and components.

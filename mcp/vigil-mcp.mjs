@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
 import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHANNELS, channelPath } from '../shared/app-channels.mjs';
+import { tokenPath as defaultTokenPath } from '../app-server/token.mjs';
 
 const dateSchema = { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' };
 const tool = (name, description, properties = {}, required = []) => ({ name, description,
@@ -38,7 +38,7 @@ function safeUrl(value) {
 export function createDashboardClient({ env = process.env } = {}) {
   const base = safeUrl(env.VIGIL_APP_URL ?? 'http://127.0.0.1:5610');
   const port = base.port || '80';
-  const tokenPath = env.VIGIL_TOKEN_PATH || path.join(path.isAbsolute(env.XDG_CONFIG_HOME ?? '') ? env.XDG_CONFIG_HOME : path.join(os.homedir(), '.config'), 'vigil', 'app-token');
+  const tokenPath = env.VIGIL_TOKEN_PATH || defaultTokenPath(env);
   return async (name, arg = null) => {
     const channel = CHANNELS[name];
     if (!channel) throw new Error('Unknown channel');

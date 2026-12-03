@@ -7,12 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { APP_PORT } from '../shared/app-channels.mjs';
 import { createAppServer } from './http-server.mjs';
 import { createHandlers, LIFECYCLE } from './handlers.mjs';
-import { readOrCreateToken } from './token.mjs';
+import { readOrCreateToken, tokenPath } from './token.mjs';
 
 const APP_DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const configHome = path.isAbsolute(process.env.XDG_CONFIG_HOME ?? '')
-  ? process.env.XDG_CONFIG_HOME : path.join(process.env.HOME ?? '/', '.config');
-const tokenFile = path.join(configHome, 'vigil', 'app-token');
+const tokenFile = tokenPath();
 const idleMs = Number(process.env.VIGIL_APP_IDLE_MS) > 0 ? Number(process.env.VIGIL_APP_IDLE_MS) : 600_000;
 
 process.on('uncaughtException', error => console.error('[vigil-app] uncaught:', error?.stack ?? error));

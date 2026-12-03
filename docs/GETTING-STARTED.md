@@ -1,6 +1,6 @@
 # Getting started
 
-Vigil's Linux packaging targets KDE Wayland. Collector adapters also exist for Hyprland, Sway and X11; verify them on your desktop. macOS and Windows have collector implementations but their CI compile checks are advisory and runtime acceptance is outstanding. These are developer instructions, not a promise of a finished cross-platform installer or guard.
+Vigil's primary, daily-driven platform is Linux on KDE Wayland. Adapters also exist for Hyprland, Sway and X11; verify them on your desktop. macOS and Windows have native capture implementations and local launch paths, but their CI compile checks are advisory and runtime operation is not yet verified. The tray, focus guard and systemd integration are Linux-only.
 
 ## Build and run on Linux
 
@@ -40,16 +40,20 @@ The installed Linux tray opens `http://vigil.localhost:5610/`; the app also serv
 
 ## macOS and Windows
 
-The native tracker is a preview, with advisory compile checks; a successful compile is not established by those checks. On Intel or Apple Silicon macOS, install Node, pnpm, Rust and Xcode command-line tools. From the repository root run `pnpm install --frozen-lockfile`, `pnpm renderer:build`, and `cargo build --manifest-path trackerd/Cargo.toml --locked`. Grant Screen Recording and Accessibility permissions where macOS requests them, then verify window data and screenshots. These commands and actual permissions/capture have not been accepted on a Mac in this repository's platform checks; the Linux service/tray installation is not a macOS installer.
+On Intel or Apple Silicon macOS, install Node, pnpm, Rust and Xcode command-line tools. From the repository root run `pnpm install --frozen-lockfile`, `pnpm renderer:build`, `cargo build --manifest-path trackerd/Cargo.toml --locked`, then `pnpm start`. Open `http://127.0.0.1:5610/`. Grant Screen Recording and Accessibility permissions where macOS requests them, then check window data and screenshots. The tracker has native window, idle and screenshot capture; these steps and capture have not been verified on a Mac here.
 
-The Windows native tracker is also a preview, with advisory compile checks. On Windows, install Node, pnpm, Rust and the required Visual Studio C++ build tools. In PowerShell run `pnpm install --frozen-lockfile`, `pnpm renderer:build`, and `cargo build --manifest-path trackerd/Cargo.toml --locked`. The tracker has a Win32 window collector and GDI screenshots and defaults to a TCP loopback tracker API on port 5600. The dashboard's default tracker client currently assumes a Unix socket and `process.getuid()`, so these pieces do not establish a working Windows dashboard. Build and runtime verification and integration remain necessary. Linux guard services are not Windows services.
+On Windows, install Node, pnpm, Rust and the required Visual Studio C++ build tools. In PowerShell run `pnpm install --frozen-lockfile`, `pnpm renderer:build`, `cargo build --manifest-path trackerd/Cargo.toml --locked`, then `pnpm start`. Open `http://127.0.0.1:5610/`. The tracker has Win32 window and idle collection and GDI screenshots; it connects to the dashboard through loopback TCP. Build and runtime operation have not been verified on Windows here.
+
+When the tracker uses TCP, its loopback API does not require the dashboard token. Other local processes can access it, so use a trusted machine and account. Linux's private Unix socket is the safer default.
+
+The dashboard includes hardware scanning and detection of local Ollama and LM Studio services; model, CLI and API options are explained in [model setup](MODELS.md). Discovery does not prove a model works or that attribution is running. The [browser extension](EXTENSION.md) and [local MCP server](MCP.md) are available in the source; follow their setup guides and verify them on your platform. The Linux classifier service does not run automatically on macOS or Windows; `trackerd classify` can be run separately.
 
 ## Paths and ports
 
 - `VIGIL_DATA_DIR` overrides the tracker data root. Otherwise `XDG_DATA_HOME/vigil` is used, or on Windows `%LOCALAPPDATA%/vigil`; the Unix fallback is `~/.local/share/vigil`. An existing legacy store can be selected if the default Vigil store is absent. The database is `context.sqlite3`, screenshots are in `screens/`, and capture policy is `capture-policy.json` below that root.
 - `XDG_CONFIG_HOME/vigil` defaults to `~/.config/vigil` for tracker model and category configuration and the `app-token`. The native extension host has platform-specific defaults; see [extension setup](EXTENSION.md).
 - `VIGIL_APP_PORT` selects the Node dashboard port (default 5610 when not socket activated). `VIGIL_BROWSER_PORT` selects tracker browser ingest (default 5609). `trackerd serve --browser-port N` sets the latter too.
-- `VIGIL_TRACKER_SOCKET` selects the tracker's Unix socket; without it the tracker listens on TCP loopback 5600. It does not configure the dashboard client, which defaults to `$XDG_RUNTIME_DIR/vigil/tracker.sock` (or `/run/user/<uid>/vigil/tracker.sock`).
+- `VIGIL_TRACKER_SOCKET` selects the tracker's Unix socket. Otherwise it listens on loopback TCP using `VIGIL_TRACKER_PORT` (default 5600). The dashboard uses `VIGIL_TRACKER_URL` when set to `http://127.0.0.1:<port>/`; otherwise it defaults to TCP on Windows and on macOS without `XDG_RUNTIME_DIR`, or to `$XDG_RUNTIME_DIR/vigil/tracker.sock` on Unix. `pnpm start` configures both processes together.
 - Input pulse counts are Linux evdev only; unavailable input is not evidence of no input.
 
 See [model setup](MODELS.md) and [extension setup](EXTENSION.md). `pnpm test` runs JavaScript tests; `scripts/verify` also checks the Rust components and whitespace.

@@ -65,9 +65,11 @@ Open this repository in Claude Code, Codex, Cursor or another coding agent and p
 
 | Platform | Status |
 | --- | --- |
-| Linux | Primary platform and packaging target. KDE Wayland is the live-tested environment; Hyprland, Sway and X11 adapters need verification on the target desktop. Focus guard and service integration are Linux-specific. |
-| macOS | Native tracker code is a preview. Compile checks are advisory; build, permissions, capture and end-to-end operation need verification. No installer or focus-guard parity is claimed. |
-| Windows | Native tracker code is a preview. Compile checks are advisory; build and end-to-end operation need verification. The dashboard client currently assumes Unix facilities. No installer or focus-guard parity is claimed. |
+| Linux | The primary platform: tracker, dashboard, tray, focus guard, systemd integration, browser extension, local AI detection and MCP server. KDE Wayland is daily-driven; verify Hyprland, Sway and X11 on your desktop. |
+| macOS | The tracker has window, idle and screenshot capture, and `pnpm start` is set up to launch it with the local dashboard. Hardware and local AI detection, browser extension and MCP code are included. Grant Screen Recording and Accessibility permissions. The tray and focus guard are Linux-only. Build and runtime operation have not been verified here. |
+| Windows | The tracker has Win32 window, idle and screenshot capture, and `pnpm start` is set up to launch it with the local dashboard over loopback TCP. Hardware and local AI detection, browser extension and MCP code are included. The tray and focus guard are Linux-only. Build and runtime operation have not been verified here. |
+
+macOS and Windows have advisory CI compile checks; those checks do not establish that a build or local run succeeded. See [getting started](docs/GETTING-STARTED.md) for the current limits.
 
 ## Documentation
 

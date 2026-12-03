@@ -89,7 +89,7 @@ export function createHandlers({ emit = () => {} } = {}) {
   const frictionSatisfied = ({ frictionToken, typedPhrase }) => challengeSatisfied(friction, { frictionToken, typedPhrase });
   const run = (cmd, args) => new Promise((resolve) => {
     execFile(cmd, args, { timeout: 5000 }, (err, stdout, stderr) =>
-      resolve({ ok: !err, out: String(stdout).trim(), err: err ? String(stderr || err.message).trim() : null }));
+      resolve({ ok: !err, out: String(stdout).trim(), err: err ? String(stderr || err.message).trim() : null, code: err?.code }));
   });
   const liveContextStatus = createLiveContextStatus({
     trackerClient,
@@ -109,7 +109,7 @@ export function createHandlers({ emit = () => {} } = {}) {
   async function retryClassification() {
     await liveContextStatus.retryClassification();
     const started = await run('systemctl', ['--user', 'start', '--no-block', 'vigil-classifier.service']);
-    if (!started.ok) throw new Error('CLASSIFIER_RETRY_FAILED');
+    if (!started.ok && started.code !== 'ENOENT') throw new Error('CLASSIFIER_RETRY_FAILED');
     return readClassificationStatus();
   }
   function dismissIntervention() {

@@ -965,11 +965,11 @@ fn classify_when_ready(
     classify_pending_core(store, classes, limit, collector, &mut |body| request_decision(decider, body))
 }
 
-/// The classify lock directory: `$XDG_RUNTIME_DIR`, else `/tmp`.
+/// The classify lock directory: `$XDG_RUNTIME_DIR`, else the system temporary directory.
 pub fn classify_lock_dir() -> PathBuf {
     std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("/tmp"))
+        .unwrap_or_else(std::env::temp_dir)
 }
 
 /// `maybe_classify`: one classifier at a time across processes (flock).
@@ -1341,12 +1341,19 @@ impl Loop {
     }
 }
 
-/// `VIGIL_TRACKER_SOCKET` when set and non-empty, else TCP 5600.
-pub fn tracker_listen(value: Option<std::ffi::OsString>) -> Listen {
-    match value {
-        Some(path) if !path.is_empty() => Listen::Unix(PathBuf::from(path)),
-        _ => Listen::Tcp(5600),
+/// Use a private Unix socket when available, otherwise loopback TCP.
+pub fn tracker_listen(socket: Option<std::ffi::OsString>, port: Option<std::ffi::OsString>) -> Listen {
+    #[cfg(unix)]
+    if let Some(path) = socket.filter(|path| !path.is_empty()) {
+        return Listen::Unix(PathBuf::from(path));
     }
+    #[cfg(not(unix))]
+    let _ = socket;
+    let port = port.and_then(|value| value.into_string().ok())
+        .and_then(|value| value.parse::<u16>().ok())
+        .filter(|port| *port != 0)
+        .unwrap_or(5600);
+    Listen::Tcp(port)
 }
 
 /// `service.main()`.
@@ -1361,7 +1368,7 @@ pub fn main() -> PyResult<u8> {
     if !collector.is_empty() {
         core::safe_loopback_url(&collector)?;
     }
-    let listen = tracker_listen(std::env::var_os("VIGIL_TRACKER_SOCKET"));
+    let listen = tracker_listen(std::env::var_os("VIGIL_TRACKER_SOCKET"), std::env::var_os("VIGIL_TRACKER_PORT"));
     let web_config = WebConfig {
         database: data_root.join("context.sqlite3"),
         screen_root: screen_root.clone(),

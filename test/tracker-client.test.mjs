@@ -6,6 +6,30 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { TrackerClient } from '../app-server/tracker-client.mjs';
+import { tokenPath } from '../app-server/token.mjs';
+
+test('cross-platform tracker defaults and strict environment URL', () => {
+  const getuid = process.getuid;
+  try {
+    process.getuid = () => { throw new Error('getuid called'); };
+    for (const platform of ['win32', 'darwin']) {
+      const client = new TrackerClient({platform, env: {VIGIL_TRACKER_PORT:'5601'}});
+      assert.equal(client.base.href, 'http://127.0.0.1:5601/');
+      assert.equal(client.socketPath, null);
+    }
+    assert.equal(new TrackerClient({platform:'linux', env:{XDG_RUNTIME_DIR:'/tmp/vigil-test'}}).socketPath, '/tmp/vigil-test/vigil/tracker.sock');
+    assert.equal(new TrackerClient({env:{VIGIL_TRACKER_URL:'http://127.0.0.1:5602/'}}).base.port, '5602');
+    for (const url of ['http://localhost:5600/', 'http://127.0.0.1/', 'http://127.0.0.1:0/', 'http://127.0.0.1:5600/path', 'https://127.0.0.1:5600/']) {
+      assert.throws(() => new TrackerClient({env:{VIGIL_TRACKER_URL:url}}), /INVALID_TRACKER_BASE/);
+    }
+  } finally { process.getuid = getuid; }
+});
+
+test('dashboard and MCP default token path uses the home directory or absolute XDG config', () => {
+  assert.equal(tokenPath({HOME:'/wrong'}), path.join(os.homedir(), '.config', 'vigil', 'app-token'));
+  assert.equal(tokenPath({XDG_CONFIG_HOME:'/tmp/config'}, '/home/test'), path.join('/tmp/config', 'vigil', 'app-token'));
+  assert.equal(tokenPath({XDG_CONFIG_HOME:'relative'}, '/home/test'), path.join('/home/test', '.config', 'vigil', 'app-token'));
+});
 
 async function fixture(t, route) {
   const server = http.createServer(route);

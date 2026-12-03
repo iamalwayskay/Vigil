@@ -149,10 +149,13 @@ fn test_tracker_socket_keeps_a_non_utf8_path_private() {
     use trackerd::service::tracker_listen;
     use trackerd::web::Listen;
     let raw = std::ffi::OsStr::from_bytes(b"/run/user/1000/vigil-\xff/tracker.sock").to_os_string();
-    match tracker_listen(Some(raw.clone())) {
+    match tracker_listen(Some(raw.clone()), Some("1234".into())) {
         Listen::Unix(path) => assert_eq!(path.as_os_str(), raw.as_os_str()),
         Listen::Tcp(port) => panic!("fell back to TCP {port}"),
     }
-    assert!(matches!(tracker_listen(None), Listen::Tcp(5600)));
-    assert!(matches!(tracker_listen(Some("".into())), Listen::Tcp(5600)));
+    assert!(matches!(tracker_listen(None, None), Listen::Tcp(5600)));
+    assert!(matches!(tracker_listen(Some("".into()), Some("1234".into())), Listen::Tcp(1234)));
+    for invalid in ["0", "65536", "abc", ""] {
+        assert!(matches!(tracker_listen(None, Some(invalid.into())), Listen::Tcp(5600)));
+    }
 }

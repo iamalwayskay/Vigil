@@ -3,8 +3,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 const VALID = /^[a-f0-9]{64}$/;
+
+export function tokenPath(env = process.env, home = os.homedir()) {
+  return path.join(path.isAbsolute(env.XDG_CONFIG_HOME ?? '') ? env.XDG_CONFIG_HOME : path.join(home, '.config'), 'vigil', 'app-token');
+}
 
 export function readOrCreateToken(file) {
   try {

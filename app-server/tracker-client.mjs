@@ -15,12 +15,23 @@ const reject = code => { throw new Error(code); };
 const safeTime = value => Number.isSafeInteger(value) && value >= 0;
 
 export class TrackerClient {
-  constructor({ baseUrl, socketPath, timeoutMs = 5000, maxJsonBytes = 64 * 1024 * 1024 } = {}) {
+  constructor({ baseUrl, socketPath, platform = process.platform, env = process.env, timeoutMs = 5000, maxJsonBytes = 64 * 1024 * 1024 } = {}) {
     if (baseUrl !== undefined && socketPath !== undefined) reject('INVALID_TRACKER_BASE');
-    const runtime = path.isAbsolute(process.env.XDG_RUNTIME_DIR ?? '')
-      ? process.env.XDG_RUNTIME_DIR
-      : `/run/user/${process.getuid()}`;
-    const selectedSocket = socketPath ?? (baseUrl === undefined ? path.join(runtime, 'vigil', 'tracker.sock') : null);
+    if (baseUrl === undefined && socketPath === undefined) {
+      if (env.VIGIL_TRACKER_URL) {
+        const match = /^http:\/\/127\.0\.0\.1:(\d+)\/$/.exec(env.VIGIL_TRACKER_URL);
+        if (!match || Number(match[1]) < 1 || Number(match[1]) > 65535) reject('INVALID_TRACKER_BASE');
+        baseUrl = env.VIGIL_TRACKER_URL;
+      } else if (platform === 'win32' || (platform === 'darwin' && !env.XDG_RUNTIME_DIR) || typeof process.getuid !== 'function') {
+        const port = env.VIGIL_TRACKER_PORT || '5600';
+        if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) reject('INVALID_TRACKER_BASE');
+        baseUrl = `http://127.0.0.1:${port}/`;
+      } else {
+        const runtime = path.isAbsolute(env.XDG_RUNTIME_DIR ?? '') ? env.XDG_RUNTIME_DIR : `/run/user/${process.getuid()}`;
+        socketPath = path.join(runtime, 'vigil', 'tracker.sock');
+      }
+    }
+    const selectedSocket = socketPath ?? null;
     if (selectedSocket !== null && (typeof selectedSocket !== 'string' || !path.isAbsolute(selectedSocket) ||
         path.resolve(selectedSocket) !== selectedSocket || !/^\/[A-Za-z0-9_./+-]+$/.test(selectedSocket))) {
       reject('INVALID_TRACKER_BASE');

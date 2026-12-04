@@ -33,7 +33,7 @@ jobs:
       tag: ${{ steps.source.outputs.tag }}
       sha: ${{ steps.source.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -53,12 +53,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.source.outputs.sha }}
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
@@ -73,7 +73,7 @@ jobs:
           (cd extension/dist/firefox && zip -qr ../../../release-assets/vigil-firefox.xpi .)
           (cd extension/dist/safari && zip -qr ../../../release-assets/vigil-safari.zip .)
           tar -czf release-assets/vigil-web.tar.gz -C renderer dist -C .. LICENSE
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-web-and-extension
           path: release-assets/*
@@ -87,7 +87,7 @@ jobs:
     # macOS/Windows native binaries await the platform port; CI checks them
     # separately. Do not publish placeholders or label Linux binaries portable.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.source.outputs.sha }}
           persist-credentials: false
@@ -119,7 +119,7 @@ jobs:
           ldd staging/vigil-linux-x86_64/trackerd staging/vigil-linux-x86_64/vigil-tray \
             staging/vigil-linux-x86_64/vigil-context-capture > staging/vigil-linux-x86_64/SHARED-LIBRARIES.txt
           tar -czf release-assets/vigil-linux-x86_64.tar.gz -C staging vigil-linux-x86_64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-linux-binaries
           path: release-assets/*
@@ -134,7 +134,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: release-*
           path: release-assets
@@ -148,7 +148,7 @@ jobs:
           sha256sum vigil-chromium.zip vigil-firefox.xpi vigil-safari.zip vigil-web.tar.gz vigil-linux-x86_64.tar.gz > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.source.outputs.tag }}
           target_commitish: ${{ needs.source.outputs.sha }}
